@@ -1,0 +1,9 @@
+# Runtime dependencies. Heavier analysis libraries (tree-sitter, GitPython,
+# sentence-transformers, scikit-learn, SciPy, NetworkX) are added in the
+# milestone that first uses them (D20), to keep the M0 image small.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+jsonschema>=4.23,<5
+httpx>=0.28,<1

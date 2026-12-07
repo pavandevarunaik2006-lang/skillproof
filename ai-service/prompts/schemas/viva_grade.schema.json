@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillproof.local/schemas/viva_grade.schema.json",
+  "title": "Viva answer grade",
+  "description": "Output of one grading call (FR-CV-3). The quote must also be an exact substring of the answer; that check is in app/grading.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["score", "quote", "rationale"],
+  "properties": {
+    "score": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "quote": { "type": "string", "maxLength": 2000 },
+    "rationale": { "type": "string", "minLength": 1, "maxLength": 1000 }
+  }
+}
