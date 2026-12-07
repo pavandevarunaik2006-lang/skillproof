@@ -1,0 +1,31 @@
+# Secrets: never commit (principle 6)
+.env
+*.pem
+*.key
+
+# Java
+backend/target/
+*.class
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json

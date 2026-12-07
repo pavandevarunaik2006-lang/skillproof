@@ -1,0 +1,89 @@
+# SkillProof: everything with one command (NFR-12).
+#   cp .env.example .env
+#   docker compose up --build
+# Frontend: http://localhost:3000   Backend API docs: http://localhost:8080/swagger-ui.html
+#
+# Networks (NFR-4):
+#   web      - frontend <-> backend
+#   internal - backend, mysql, ai-service, sandbox-runner; no published ports except the backend
+#   egress   - lets the AI service reach GitHub and the LLM API; nothing is published on it
+
+name: skillproof
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--log-bin-trust-function-creators=1"]  # allows the audit_log append-only triggers
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_NAME: ${ADMIN_NAME}
+      CONSENT_VERSION: ${CONSENT_VERSION}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY}
+      AI_SERVICE_URL: http://ai-service:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks: [web, internal]
+
+  ai-service:
+    build: ./ai-service
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
+      LLM_PROVIDER: ${LLM_PROVIDER}
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      SANDBOX_RUNNER_URL: http://sandbox-runner:8100
+    # No published ports: reachable only from the backend on the internal network.
+    networks: [internal, egress]
+
+  sandbox-runner:
+    build: ./sandbox-runner
+    environment:
+      SANDBOX_RUNNER_TOKEN: ${SANDBOX_RUNNER_TOKEN}
+    volumes:
+      # Only this service gets the Docker socket (D8). Test containers it starts use network "none".
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [internal]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks: [web]
+
+networks:
+  web: {}
+  internal:
+    internal: true
+  egress: {}
+
+volumes:
+  mysql-data: {}
