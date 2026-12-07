@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource-variable/inter";
+@import "./design/tokens.css";
+
+/* Theme switches with the data-theme attribute on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Expose the tokens to Tailwind utilities (bg-surface, text-muted, rounded-card, ...). */
+@theme inline {
+  --color-bg: var(--sp-bg);
+  --color-bg-raised: var(--sp-bg-raised);
+  --color-surface: var(--sp-surface);
+  --color-surface-2: var(--sp-surface-2);
+  --color-glass: var(--sp-glass);
+  --color-glass-border: var(--sp-glass-border);
+  --color-text: var(--sp-text);
+  --color-muted: var(--sp-text-muted);
+  --color-faint: var(--sp-text-faint);
+  --color-cyan: var(--sp-cyan);
+  --color-violet: var(--sp-violet);
+  --color-accent: var(--sp-accent-text);
+  --color-on-accent: var(--sp-on-accent);
+  --color-supported: var(--sp-supported);
+  --color-weak: var(--sp-weak);
+  --color-insufficient: var(--sp-insufficient);
+  --color-danger: var(--sp-danger);
+
+  --font-display: var(--sp-font-display);
+  --font-sans: var(--sp-font-body);
+  --font-mono: var(--sp-font-mono);
+
+  --text-display: var(--sp-text-4xl);
+
+  --radius-sm: var(--sp-radius-sm);
+  --radius-md: var(--sp-radius-md);
+  --radius-lg: var(--sp-radius-lg);
+
+  --shadow-glow: var(--sp-shadow-glow);
+  --shadow-card: var(--sp-shadow-card);
+
+  --ease-out-expo: var(--sp-ease-out);
+  --ease-in-out-sp: var(--sp-ease-in-out);
+}
+
+@layer base {
+  html {
+    background: var(--sp-bg);
+    color: var(--sp-text);
+    font-family: var(--sp-font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--sp-font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sp-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--sp-cyan) 35%, transparent);
+  }
+}
+
+@layer components {
+  /* Animated gradient border: used on the primary CTA and highlighted cards */
+  .sp-gradient-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .sp-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--sp-angle, 0deg), var(--sp-cyan), var(--sp-violet), var(--sp-cyan));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: sp-spin 6s linear infinite;
+  }
+
+  .sp-text-gradient {
+    background: linear-gradient(100deg, var(--sp-accent-text), var(--sp-violet) 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@property --sp-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Staggered word reveal for the hero headline (StaggerText). Starts slightly visible so
+   the headline counts as painted at once. */
+.sp-rise {
+  animation: sp-rise 800ms var(--sp-ease-out) both;
+}
+
+@keyframes sp-rise {
+  from {
+    opacity: 0.08;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sp-spin {
+  to {
+    --sp-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

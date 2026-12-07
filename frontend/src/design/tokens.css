@@ -1,0 +1,109 @@
+/*
+ * SkillProof design tokens: the single source for colours, spacing, radius, shadows,
+ * type scale and motion. Components use these through Tailwind utilities (via @theme
+ * in index.css) or var(--sp-*). Never hard-code these values in components.
+ * Motion values are mirrored for JavaScript in motion.ts; a test keeps them in sync.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces: deep navy, layered */
+  --sp-bg: #070b1a;
+  --sp-bg-raised: #0c1229;
+  --sp-surface: #111933;
+  --sp-surface-2: #18223f;
+  --sp-glass: rgb(17 25 51 / 0.62);
+  --sp-glass-border: rgb(148 170 230 / 0.16);
+
+  /* Text (all pass WCAG AA on --sp-bg, --sp-surface and --sp-glass over --sp-bg) */
+  --sp-text: #e8ecf8;
+  --sp-text-muted: #a3adc8;
+  --sp-text-faint: #8591b0;
+
+  /* Accents */
+  --sp-cyan: #22d3ee;
+  --sp-violet: #8b5cf6;
+  --sp-accent-text: #67e8f9;
+  --sp-on-accent: #04101f;
+  --sp-focus: #67e8f9;
+
+  /* Verdicts: INSUFFICIENT is neutral slate, never red, because no evidence is not "false" */
+  --sp-supported: #34d399;
+  --sp-weak: #fbbf24;
+  --sp-insufficient: #94a3b8;
+  --sp-danger: #f87171;
+
+  --sp-shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 8px 40px -8px rgb(34 211 238 / 0.35);
+  --sp-shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -20px rgb(0 0 0 / 0.6);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --sp-bg: #f5f7fc;
+  --sp-bg-raised: #ffffff;
+  --sp-surface: #ffffff;
+  --sp-surface-2: #eef1f9;
+  --sp-glass: rgb(255 255 255 / 0.72);
+  --sp-glass-border: rgb(30 41 80 / 0.12);
+
+  --sp-text: #0b1024;
+  --sp-text-muted: #45506d;
+  --sp-text-faint: #5d6886;
+
+  --sp-cyan: #0e7490;
+  --sp-violet: #7c3aed;
+  --sp-accent-text: #0e7490;
+  --sp-on-accent: #ffffff;
+  --sp-focus: #0e7490;
+
+  --sp-supported: #047857;
+  --sp-weak: #a14a08;
+  --sp-insufficient: #475569;
+  --sp-danger: #b91c1c;
+
+  --sp-shadow-glow: 0 0 0 1px rgb(8 145 178 / 0.25), 0 8px 30px -10px rgb(8 145 178 / 0.35);
+  --sp-shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.25);
+}
+
+:root {
+  /* Type: Space Grotesk for display, Inter for body. Scale ratio 1.25 (major third). */
+  --sp-font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --sp-font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --sp-font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+
+  --sp-text-xs: 0.75rem;
+  --sp-text-sm: 0.875rem;
+  --sp-text-base: 1rem;
+  --sp-text-lg: 1.25rem;
+  --sp-text-xl: 1.5625rem;
+  --sp-text-2xl: 1.953rem;
+  --sp-text-3xl: 2.441rem;
+  --sp-text-4xl: clamp(2.441rem, 1.6rem + 3.6vw, 4.768rem);
+
+  /* Spacing (4 px grid) */
+  --sp-space-1: 0.25rem;
+  --sp-space-2: 0.5rem;
+  --sp-space-3: 0.75rem;
+  --sp-space-4: 1rem;
+  --sp-space-6: 1.5rem;
+  --sp-space-8: 2rem;
+  --sp-space-12: 3rem;
+  --sp-space-16: 4rem;
+  --sp-space-24: 6rem;
+
+  /* Radius */
+  --sp-radius-sm: 0.5rem;
+  --sp-radius-md: 0.875rem;
+  --sp-radius-lg: 1.25rem;
+  --sp-radius-pill: 999px;
+
+  /* Motion (mirrored in motion.ts) */
+  --sp-dur-fast: 150ms;
+  --sp-dur-base: 250ms;
+  --sp-dur-slow: 500ms;
+  --sp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sp-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

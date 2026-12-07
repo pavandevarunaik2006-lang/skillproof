@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SkillProof checks each skill a student claims against their own code, asks them to explain and change it, and gives an evidence-based verdict that faculty can review." />
+    <meta name="theme-color" content="#070b1a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SkillProof: evidence-based skill verification</title>
+    <script>
+      // Apply the saved theme before first paint, so there is no flash of the wrong theme.
+      try {
+        var saved = localStorage.getItem("sp-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>SkillProof needs JavaScript for the app. The project summary: students claim skills, SkillProof finds supporting code, asks the student to explain and modify it, and reports an evidence-based verdict with an interval for faculty review.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

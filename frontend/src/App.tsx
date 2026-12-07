@@ -1,0 +1,41 @@
+import { AnimatePresence, motion } from "motion/react";
+import { lazy, Suspense } from "react";
+import { Route, Routes, useLocation } from "react-router";
+import { calmTransition } from "./design/motion";
+import LandingPage from "./pages/landing/LandingPage";
+
+// The landing page is in the main bundle (first paint); everything else loads on demand.
+const DesignGuidePage = lazy(() => import("./pages/DesignGuidePage"));
+const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
+const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));
+const ConsentPage = lazy(() => import("./pages/auth/ConsentPage"));
+const AppHomePage = lazy(() => import("./pages/app/AppHomePage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+
+export default function App() {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={calmTransition}
+        onAnimationStart={() => window.scrollTo({ top: 0 })}
+      >
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <Routes location={location}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/design" element={<DesignGuidePage />} />
+            <Route path="/signin" element={<SignInPage />} />
+            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/consent" element={<ConsentPage />} />
+            <Route path="/app" element={<AppHomePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
