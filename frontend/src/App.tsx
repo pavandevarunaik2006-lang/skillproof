@@ -14,6 +14,7 @@ const EvidencePage = lazy(() => import("./pages/app/EvidencePage"));
 const GitHubCallbackPage = lazy(() => import("./pages/app/GitHubCallbackPage"));
 const ClaimsPage = lazy(() => import("./pages/app/ClaimsPage"));
 const ClaimDetailPage = lazy(() => import("./pages/app/ClaimDetailPage"));
+const VivaPage = lazy(() => import("./pages/app/VivaPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="/app/github/callback" element={<GitHubCallbackPage />} />
             <Route path="/app/claims" element={<ClaimsPage />} />
             <Route path="/app/claims/:id" element={<ClaimDetailPage />} />
+            <Route path="/app/viva/:id" element={<VivaPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

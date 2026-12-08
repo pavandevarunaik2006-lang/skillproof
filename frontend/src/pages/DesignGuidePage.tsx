@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { CodeSnippet } from "../components/CodeSnippet";
 import { SiteHeader } from "../components/SiteHeader";
 import {
   Badge,
@@ -35,6 +36,7 @@ export default function DesignGuidePage() {
         <Panels />
         <Overlays />
         <TabsAndTable />
+        <CodeBlockDemo />
       </main>
     </>
   );
@@ -206,6 +208,27 @@ function TabsAndTable() {
           { id: "empty", label: "Empty state", content: <DataTable caption="Review queue" columns={demoColumns} rows={[]} rowKey={(r) => r.id} empty="No flagged cards. Nice." /> },
         ]}
       />
+    </Block>
+  );
+}
+
+const demoCode = [
+  "@GetMapping(\"/{id}\")",
+  "public OrderView get(@PathVariable long id) {",
+  "    return orders.findById(id)",
+  "            .map(OrderView::from)",
+  "            .orElseThrow(() -> new NotFound(id));",
+  "}",
+].join("\n");
+
+function CodeBlockDemo() {
+  return (
+    <Block title="Code snippet (viva screens)">
+      <p className="mb-4 max-w-2xl text-muted">
+        Read-only code with line numbers. The lines a viva question is about are tinted and named for screen readers.
+        No motion.
+      </p>
+      <CodeSnippet code={demoCode} firstLine={40} highlight={[42, 44]} filePath="src/main/java/shop/OrderController.java" />
     </Block>
   );
 }

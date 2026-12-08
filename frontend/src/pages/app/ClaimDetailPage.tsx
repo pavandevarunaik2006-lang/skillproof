@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { AppLayout, Section, errorText } from "../../components/AppLayout";
 import { Badge, Button, DataTable, type Column } from "../../design";
 import { EVIDENCE_LEVELS, useEvidence, useIntakeMutations, useJob, type EvidenceView } from "../../lib/intake";
+import { useVivaMutations, useVivaSessions, type VivaMode, type VivaSummary } from "../../lib/viva";
 import { FormError } from "../auth/AuthLayout";
 import { evidenceSummary } from "./ClaimsPage";
 
@@ -38,6 +39,7 @@ export default function ClaimDetailPage() {
             )}
           </Section>
           <EvidenceTable items={evidence.data.items} analysed={Boolean(claim.analyzedAt)} />
+          <VivaSection claimId={claimId} />
         </>
       )}
     </AppLayout>
@@ -124,5 +126,62 @@ function EvidenceTable({ items, analysed }: { items: EvidenceView[]; analysed: b
       rowKey={(e) => e.id}
       empty={analysed ? "No evidence found yet in the selected sources. Add a repository or document, then run ClaimCheck again." : "Run ClaimCheck to look for evidence."}
     />
+  );
+}
+
+const VIVA_STATUS: Record<VivaSummary["status"], string> = {
+  PREPARING: "Preparing",
+  READY: "In progress",
+  FINISHED: "Finished",
+  FAILED: "Could not be prepared",
+};
+
+/** FR-CV-1, FR-CV-5: one assessed viva per claim; practice vivas never affect the verdict. */
+function VivaSection({ claimId }: { claimId: number }) {
+  const sessions = useVivaSessions(claimId);
+  const { start } = useVivaMutations();
+  const navigate = useNavigate();
+  const list = sessions.data ?? [];
+  const assessed = list.find((s) => s.mode === "ASSESSED" && s.status !== "FAILED");
+
+  const begin = (mode: VivaMode) =>
+    start.mutate({ claimId, mode }, { onSuccess: (r) => navigate(`/app/viva/${r.sessionId}`) });
+
+  return (
+    <Section
+      title="CodeViva"
+      description="Explain and change your own code. About 3 to 5 questions, 3 minutes each, then one small change checked by tests."
+      actions={
+        <div className="flex flex-wrap gap-2">
+          {!assessed && (
+            <Button size="sm" onClick={() => begin("ASSESSED")} disabled={start.isPending}>
+              Start assessed viva
+            </Button>
+          )}
+          {assessed && assessed.status !== "FINISHED" && (
+            <Button size="sm" onClick={() => navigate(`/app/viva/${assessed.id}`)}>
+              Continue assessed viva
+            </Button>
+          )}
+          <Button size="sm" variant="secondary" onClick={() => begin("PRACTICE")} disabled={start.isPending}>
+            Practice viva
+          </Button>
+        </div>
+      }
+    >
+      <FormError message={start.error ? errorText(start.error) : null} />
+      {list.length > 0 && (
+        <ul className="mt-2 space-y-2 text-sm">
+          {list.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center gap-3">
+              <Link to={`/app/viva/${s.id}`} className="text-accent underline-offset-4 hover:underline">
+                {s.mode === "PRACTICE" ? "Practice" : "Assessed"} viva, {new Date(s.startedAt).toLocaleDateString()}
+              </Link>
+              <Badge>{VIVA_STATUS[s.status]}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }

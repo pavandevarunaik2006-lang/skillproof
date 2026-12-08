@@ -1,59 +1,13 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
-import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ToastProvider } from "../../design";
 import { tokenStore } from "../../lib/api";
-import { AuthProvider } from "../../lib/auth";
 import type { ClaimView, EvidenceList } from "../../lib/intake";
 import ClaimDetailPage from "./ClaimDetailPage";
 import ClaimsPage from "./ClaimsPage";
 import EvidencePage from "./EvidencePage";
 import GitHubCallbackPage from "./GitHubCallbackPage";
-
-type Handler = (init: RequestInit) => unknown;
-
-const student = (consentGranted = true) => ({
-  user: { id: 1, email: "s@example.edu", name: "Student", role: "STUDENT" },
-  consentGranted,
-  consentVersion: "1.0",
-});
-
-function mockApi(routes: Record<string, Handler | unknown>) {
-  const calls: { key: string; init: RequestInit }[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string, init: RequestInit = {}) => {
-      const key = `${init.method ?? "GET"} ${url.replace("/api/v1", "")}`;
-      calls.push({ key, init });
-      if (!(key in routes)) return new Response(JSON.stringify({ detail: `unmocked ${key}` }), { status: 404 });
-      const route = routes[key];
-      const body = typeof route === "function" ? (route as Handler)(init) : route;
-      return body === undefined ? new Response(null, { status: 204 }) : new Response(JSON.stringify(body), { status: 200 });
-    }),
-  );
-  return calls;
-}
-
-function renderAt(path: string, pattern: string, page: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[path]}>
-        <AuthProvider>
-          <ToastProvider>
-            <Routes>
-              <Route path={pattern} element={page} />
-              <Route path="/app/evidence" element={<p>evidence page</p>} />
-            </Routes>
-          </ToastProvider>
-        </AuthProvider>
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-}
+import { mockApi, renderAt, student } from "../../test/render";
 
 const claim: ClaimView = {
   id: 7,
