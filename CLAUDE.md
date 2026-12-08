@@ -21,7 +21,7 @@ Evidence-based student skill verification. BE CSE 5th-semester mini-project, Sri
 
 ```
 docs/            PRD, research, decisions, API, assets
-backend/         Spring Boot 3.5 (Java 21): auth, consent, audit, Flyway schema, scoring (M3)
+backend/         Spring Boot 3.5 (Java 21): auth, consent, audit, Flyway schema, scoring and review (M3)
 ai-service/      FastAPI: LLMClient adapter + FakeLLMClient, prompts/, grading checks, analyzers (M1)
 sandbox-runner/  FastAPI: the only service with the Docker socket; runs tests with no network (M2)
 frontend/        React 19 + Vite + TS + Tailwind v4; src/design (tokens, components), src/three (R3F scenes)
@@ -44,6 +44,7 @@ Windows note: JDK 21 is at `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-
 | Sandbox runner tests | `cd sandbox-runner && ../.venv/Scripts/python -m pytest` |
 | Frontend dev | `cd frontend && npm install && npm run dev` → http://localhost:5173 (proxies `/api` to :8080) |
 | Frontend checks | `cd frontend && npm run typecheck && npm test && npm run build` |
+| End-to-end smoke | `docker compose up --build -d` then `cd frontend && npx playwright install chromium && npm run e2e` (needs Docker; CI runs it) |
 | Regenerate skill seed | `python seed/generate_skill_migration.py` (only while V2 is unreleased) |
 
 On Linux/macOS use `.venv/bin/` instead of `.venv/Scripts/`.
@@ -60,6 +61,7 @@ On Linux/macOS use `.venv/bin/` instead of `.venv/Scripts/`.
 - **Long work** (cloning, ClaimCheck) runs as a `Job`: `JobService.submit` starts it after the transaction commits; the UI polls `GET /jobs/{id}`.
 - **Evidence levels** come only from analyzer rules (`ai-service/app/analyzers/`); each rule has an ID and a table-driven test. Documents never give more than level 1 (D31).
 - **CodeViva**: questions keep their own snippet copy (D33); the LLM only writes questions and modify tasks and grades one answer. A modify task is used only after the sandbox shows its tests fail before and pass after (D35). Viva screens: no 3D, no animation, plain-text timer.
+- **Verdicts** come only from `scoring/EvidenceScorer` (pure, table-tested against SciPy) via `VerdictService.recompute`, called after any event that changes an input; thresholds live in `skillproof.scoring` with a `rules-version` that must change with them. Faculty decisions go in `reviews` beside the system verdict, never over it (D40–D42).
 - **Sandbox commands** live only in `sandbox-runner/app/runner.py` (D37); never let a caller choose what runs.
 - **Hibernate `validate`**: map `CHAR(n)` columns with `columnDefinition = "CHAR(n)"`.
 - **Frontend design**: tokens only from `src/design/tokens.css` (CSS variables exposed to Tailwind via `@theme` in `index.css`) and `src/design/motion.ts`. No hard-coded colours, durations or easings in components. Show new components on `/design`.

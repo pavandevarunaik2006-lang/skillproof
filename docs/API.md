@@ -44,11 +44,17 @@ The React app calls only this API.
 | POST | `/viva/{sessionId}/answers` | Student | Body `{questionId, answer}` (≤ 10,000 chars); only the current question; late answers are kept and flagged; grading runs in the background | FR-CV-2, FR-CV-3 | M2 |
 | POST | `/viva/{sessionId}/modify` | Student | Body `{content}`: the whole edited file (≤ 200,000 chars); hidden tests run in the sandbox (MODIFY_RUN job). Assessed: one run; practice: any number | FR-CV-4, D35, D36 | M2 |
 | POST | `/viva/{sessionId}/finish` | Student | Closes the viva and shows feedback; needs every question answered | FR-CV-2 | M2 |
-| GET | `/claims/{id}/card` | Student, Faculty | EvidenceCard | FR-EC-1, FR-EC-2 | M3 |
-| POST | `/verdicts/{id}/appeal` | Student | Request review | FR-EC-4 | M3 |
-| GET | `/review/queue` | Faculty | Flagged cards and appeals, oldest first | FR-FR-1 | M3 |
-| POST | `/review/{verdictId}` | Faculty | Confirm or override with a note | FR-FR-2 | M3 |
-| DELETE | `/me/data` | Student | Delete all of the student's data | FR-AC-3 | M3 |
+| GET | `/claims/{id}/card` | Student (own), Faculty, Admin | EvidenceCard: latest verdict (system state, state after review, estimate, 90% interval, threshold, ladder level, reason codes, rules version, inputs hash), every observation with its source ID, the counted viva answers, the modify summary, the review note and the request for review. `verdict` is null before ClaimCheck | FR-EC-1, FR-EC-2, D39, D40 | M3 |
+| POST | `/verdicts/{id}/appeal` | Student | Body `{reason}` (20–2,000 chars); latest verdict only, one per verdict (409 `appeal-exists`, `verdict-superseded`); the claim becomes UNDER_REVIEW | FR-EC-4, D42 | M3 |
+| GET | `/review/queue` | Faculty, Admin | Latest flagged, unreviewed verdicts and open requests for review, oldest first; students shown by pseudonym | FR-FR-1, D43 | M3 |
+| GET | `/review/verdicts/{id}` | Faculty, Admin | The card plus every answer (text, grader score, quote, rationale, flag note), the patch, test output and log reference, review history and the open request | FR-FR-1 | M3 |
+| POST | `/review/verdicts/{id}/decision` | Faculty, Admin | Body `{action: CONFIRM \| OVERRIDE, newState?, note}` (note ≥ 10 chars); latest verdict only; resolves open requests; audited | FR-FR-2, FR-FR-4, D42 | M3 |
+| POST | `/review/answers/{id}/score` | Faculty, Admin | Body `{score: 0–3}` for a FLAGGED answer; the verdict is recomputed | F3, D41 | M3 |
+| POST | `/review/vivas/{id}/extend-time` | Faculty, Admin | Body `{seconds}`; extra time per question for an open viva (≤ 1,800 s in total) | NFR-11, D46 | M3 |
+| GET | `/marking/next` | Faculty, Admin | The next answer to mark blind (question, code, answer; no grade, no student), or 204 | FR-FR-3, D44 | M3 |
+| POST | `/marking/answers/{id}` | Faculty, Admin | Body `{score: 0–3, note?}`; one mark per marker per answer; returns marking stats | FR-FR-3 | M3 |
+| GET | `/marking/stats` | Faculty, Admin | Marks by you, answers with one and with two marks | FR-FR-3 | M3 |
+| DELETE | `/me/data` | Student | Body `{confirm: "DELETE"}`; removes repository copies, modify-task folders and every student row; returns counts. 409 `jobs-running` while a job runs | FR-AC-3, D45 | M3 |
 | GET | `/admin/export` | Admin | Anonymised evaluation CSV | US-10 | M5 |
 | GET | `/badges/{slug}` | Public | Badge page data | FR-LP-1 | M4 |
 | POST | `/badges/{slug}/recheck` | Public | Request a re-check (student must accept) | FR-LP-2 | M4 |
