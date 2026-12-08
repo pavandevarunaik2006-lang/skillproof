@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillproof.local/schemas/modify_task.schema.json",
+  "title": "Modify task",
+  "description": "Output of one modify-task call (FR-CV-4). The task is used only if its tests fail on the original file and pass on the solution in the sandbox (app/viva/modify.py).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["instruction", "test_file", "solution"],
+  "properties": {
+    "instruction": { "type": "string", "minLength": 20, "maxLength": 1500 },
+    "test_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "content"],
+      "properties": {
+        "name": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 50000 }
+      }
+    },
+    "solution": { "type": "string", "minLength": 1, "maxLength": 200000 }
+  }
+}

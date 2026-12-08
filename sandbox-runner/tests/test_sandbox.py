@@ -37,4 +37,5 @@ def test_run_requires_service_token(monkeypatch):
     monkeypatch.setenv("SANDBOX_RUNNER_TOKEN", "sandbox-token-0123456789")
 
     assert client.post("/run").status_code == 401
-    assert client.post("/run", headers={"X-Service-Token": "sandbox-token-0123456789"}).status_code == 501
+    assert client.post("/run", headers={"X-Service-Token": "wrong-token-0123456789"}).status_code == 401
+    assert client.post("/run", headers={"X-Service-Token": "sandbox-token-0123456789"}).status_code != 401

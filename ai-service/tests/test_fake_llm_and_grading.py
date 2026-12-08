@@ -7,6 +7,7 @@ from app.llm.factory import build_llm_client
 from app.llm.fake import FakeLLMClient
 
 SNIPPET_VARS = {
+    "seed": "s1",
     "question": "Why does useEffect list userId as a dependency?",
     "skill": "React",
     "file_path": "src/hooks/useUser.ts",
@@ -51,7 +52,9 @@ def test_fake_questions_cite_file_and_lines(registry):
 
     questions = result.data["questions"]
     assert 3 <= len(questions) <= 5
-    assert all(q["file_path"] == "src/hooks/useUser.ts" and q["line_start"] == 4 for q in questions)
+    start, end = int(SNIPPET_VARS["line_start"]), int(SNIPPET_VARS["line_end"])
+    assert all(q["file_path"] == "src/hooks/useUser.ts" and start <= q["line_start"] <= q["line_end"] <= end
+               for q in questions)
 
 
 @pytest.mark.parametrize(

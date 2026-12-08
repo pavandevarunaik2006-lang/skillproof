@@ -6,7 +6,7 @@ def test_health_reports_fake_client_and_prompt_versions(client):
 
     assert body["status"] == "UP"
     assert body["llm_client"] == "fake"
-    assert set(body["prompts"]) == {"explain", "viva_grade", "viva_questions"}
+    assert set(body["prompts"]) == {"explain", "modify_task", "viva_grade", "viva_questions"}
 
 
 def test_internal_api_rejects_missing_token(client):

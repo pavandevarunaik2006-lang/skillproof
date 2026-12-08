@@ -62,6 +62,7 @@ services:
       LLM_MODEL: ${LLM_MODEL}
       LLM_API_KEY: ${LLM_API_KEY}
       SANDBOX_RUNNER_URL: http://sandbox-runner:8100
+      SANDBOX_RUNNER_TOKEN: ${SANDBOX_RUNNER_TOKEN}
       WORKSPACE_DIR: /workspace
     volumes:
       - ai-workspace:/workspace  # cloned repos (FR-EV-2); removed per repo on re-ingest or deletion
@@ -76,6 +77,29 @@ services:
       # Only this service gets the Docker socket (D8). Test containers it starts use network "none".
       - /var/run/docker.sock:/var/run/docker.sock
     networks: [internal]
+
+  # Runner images for modify tasks (FR-CV-4). Compose builds them; each exits at once.
+  # The sandbox runner starts throwaway containers from them with no network (NFR-5).
+  runner-python:
+    build: ./sandbox-runner/images/python
+    image: skillproof-runner-python:1
+    entrypoint: ["true"]
+    restart: "no"
+    network_mode: none
+
+  runner-node:
+    build: ./sandbox-runner/images/node
+    image: skillproof-runner-node:1
+    entrypoint: ["true"]
+    restart: "no"
+    network_mode: none
+
+  runner-java:
+    build: ./sandbox-runner/images/java
+    image: skillproof-runner-java:1
+    entrypoint: ["true"]
+    restart: "no"
+    network_mode: none
 
   frontend:
     build: ./frontend

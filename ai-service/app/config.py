@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     prompts_dir: Path = SERVICE_ROOT / "prompts"
     sandbox_runner_url: str = "http://sandbox-runner:8100"
+    sandbox_runner_token: str = ""
     # Where cloned repositories live (a Docker volume in compose).
     workspace_dir: Path = Path("/workspace")
     max_repo_mb: int = 50  # FR-EV-2

@@ -1,7 +1,7 @@
 """The LLM adapter interface.
 
-The LLM only (1) generates viva questions, (2) grades one answer against a rubric and
-(3) rephrases stored facts. It never sees or outputs a verdict (principle 1).
+The LLM only (1) generates viva questions and modify tasks, (2) grades one answer against a
+rubric and (3) rephrases stored facts. It never sees or outputs a verdict (principle 1).
 Every call returns an LLMCallRecord; the backend stores it in llm_calls (D7).
 """
 
@@ -18,6 +18,7 @@ class Purpose(StrEnum):
     VIVA_QUESTIONS = "viva_questions"
     VIVA_GRADE = "viva_grade"
     EXPLAIN = "explain"
+    MODIFY_TASK = "modify_task"
 
 
 class LLMCallRecord(BaseModel):

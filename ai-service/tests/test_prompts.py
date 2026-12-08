@@ -6,7 +6,7 @@ from app.prompts import Prompt, PromptRegistry
 
 
 def test_every_prompt_is_versioned_and_hashed(registry):
-    for name in ("viva_questions", "viva_grade", "explain"):
+    for name in ("viva_questions", "viva_grade", "explain", "modify_task"):
         prompt = registry.latest(name)
         assert prompt.version >= 1
         assert prompt.sha256 == hashlib.sha256(prompt.text.encode("utf-8")).hexdigest()
@@ -34,7 +34,7 @@ def test_render_refuses_missing_variables():
         Prompt("p", 1, "Grade {{answer}}").render({})
 
 
-@pytest.mark.parametrize("name", ["viva_questions", "viva_grade", "explain"])
+@pytest.mark.parametrize("name", ["viva_questions", "viva_grade", "explain", "modify_task"])
 def test_prompts_send_no_student_identity_fields(registry, name):
     text = registry.latest(name).text.lower()
     for field in ("{{name}}", "{{email}}", "{{usn}}", "{{student_name}}"):

@@ -8,6 +8,8 @@ from app.config import get_settings
 from app.llm.factory import build_llm_client
 from app.prompts import PromptRegistry
 from app.routes import router as m1_router
+from app.viva.sandbox import HttpSandbox
+from app.viva_routes import router as viva_router
 from app.security import require_service_token
 
 
@@ -16,6 +18,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     app.state.prompts = PromptRegistry(settings.prompts_dir)
     app.state.llm = build_llm_client(settings)
+    app.state.sandbox = HttpSandbox(settings.sandbox_runner_url, settings.sandbox_runner_token)
     yield
 
 
@@ -48,3 +51,4 @@ def ping() -> dict:
 
 app.include_router(v1)
 app.include_router(m1_router)
+app.include_router(viva_router)

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillproof.local/schemas/viva_questions.schema.json",
+  "title": "Viva questions for one snippet",
+  "description": "Output of one question-generation call (FR-CV-1). Each question must also cite the snippet's file and a line range inside it; that check is in app/viva/questions.py.",
+  "type": "object",
+  "required": ["questions"],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["text", "file_path", "line_start", "line_end"],
+        "properties": {
+          "text": { "type": "string", "minLength": 10, "maxLength": 600 },
+          "file_path": { "type": "string", "minLength": 1, "maxLength": 1024 },
+          "line_start": { "type": "integer", "minimum": 1 },
+          "line_end": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}
