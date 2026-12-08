@@ -8,16 +8,27 @@ const STUDENT_LINKS = [
   { to: "/app", label: "Home", end: true },
   { to: "/app/evidence", label: "Evidence" },
   { to: "/app/claims", label: "Claims" },
+  { to: "/app/data", label: "Your data" },
+];
+
+const STAFF_LINKS = [
+  { to: "/app", label: "Home", end: true },
+  { to: "/app/review", label: "Review queue" },
+  { to: "/app/marking", label: "Double-marking" },
 ];
 
 /**
  * Calm shell for app screens: header, section nav, no 3D. With `studentOnly`, other roles are
- * sent home and students without consent see why nothing works yet (FR-AC-2).
+ * sent home and students without consent see why nothing works yet (FR-AC-2). With `staffOnly`,
+ * students are sent home (faculty review and marking, FR-FR-1..3).
  */
-export function AppLayout({ title, intro, studentOnly = false, children }: {
+export function AppLayout({ title, intro, studentOnly = false, staffOnly = false, requireConsent = true, children }: {
   title: string;
   intro?: ReactNode;
   studentOnly?: boolean;
+  staffOnly?: boolean;
+  /** Off for pages a student must reach without consent, such as deleting their data. */
+  requireConsent?: boolean;
   children: ReactNode;
 }) {
   const { me, loading } = useAuth();
@@ -25,33 +36,33 @@ export function AppLayout({ title, intro, studentOnly = false, children }: {
   if (!me) return <Navigate to="/signin" replace />;
   const isStudent = me.user.role === "STUDENT";
   if (studentOnly && !isStudent) return <Navigate to="/app" replace />;
+  if (staffOnly && isStudent) return <Navigate to="/app" replace />;
+  const links = isStudent ? STUDENT_LINKS : STAFF_LINKS;
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-5xl px-5 py-10">
-        {isStudent && (
-          <nav aria-label="App sections" className="mb-8 flex gap-1 border-b border-glass-border">
-            {STUDENT_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  cx(
-                    "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
-                    isActive ? "border-cyan text-text" : "border-transparent text-muted hover:text-text",
-                  )
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-        )}
+        <nav aria-label="App sections" className="mb-8 flex flex-wrap gap-1 border-b border-glass-border">
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              end={link.end}
+              className={({ isActive }) =>
+                cx(
+                  "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
+                  isActive ? "border-cyan text-text" : "border-transparent text-muted hover:text-text",
+                )
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
         <h1 className="text-3xl font-bold">{title}</h1>
         {intro && <div className="mt-2 max-w-3xl text-muted">{intro}</div>}
-        {studentOnly && !me.consentGranted ? (
+        {studentOnly && requireConsent && !me.consentGranted ? (
           <Card className="mt-8">
             <h2 className="text-lg font-bold">Consent needed first</h2>
             <p className="mt-2 text-muted">

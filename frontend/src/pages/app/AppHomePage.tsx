@@ -44,6 +44,7 @@ function HomeContent() {
             <li>Connect GitHub and choose repositories, or upload certificates and reports.</li>
             <li>Claim the skills you want verified.</li>
             <li>Run ClaimCheck on each claim to see the evidence found.</li>
+            <li>Take an assessed viva, then read your EvidenceCard on the claim page.</li>
           </ol>
           <div className="mt-4 flex flex-wrap gap-3">
             <ButtonLink to="/app/evidence">Add evidence</ButtonLink>
@@ -54,8 +55,14 @@ function HomeContent() {
 
       {!isStudent && (
         <Card>
-          <h2 className="text-lg font-bold">Coming next</h2>
-          <p className="mt-2 text-muted">The faculty review queue and double-marking arrive in milestone M3.</p>
+          <h2 className="text-lg font-bold">Faculty work</h2>
+          <p className="mt-2 text-muted">
+            Review flagged EvidenceCards and students' requests for review, and mark answers blind for the agreement study.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink to="/app/review">Open the review queue</ButtonLink>
+            <ButtonLink to="/app/marking" variant="secondary">Double-marking</ButtonLink>
+          </div>
         </Card>
       )}
     </>

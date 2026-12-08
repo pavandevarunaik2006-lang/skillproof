@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CodeSnippet } from "../components/CodeSnippet";
+import { EvidenceCard } from "../components/EvidenceCard";
+import type { CardView } from "../lib/review";
 import { SiteHeader } from "../components/SiteHeader";
 import {
   Badge,
@@ -37,6 +39,7 @@ export default function DesignGuidePage() {
         <Overlays />
         <TabsAndTable />
         <CodeBlockDemo />
+        <EvidenceCardDemo />
       </main>
     </>
   );
@@ -229,6 +232,59 @@ function CodeBlockDemo() {
         No motion.
       </p>
       <CodeSnippet code={demoCode} firstLine={40} highlight={[42, 44]} filePath="src/main/java/shop/OrderController.java" />
+    </Block>
+  );
+}
+
+/** Case A of the scoring table (docs/DECISIONS.md D1, D39): three 2/3 answers and a passed task. */
+const demoCard: CardView = {
+  claimId: 1,
+  skillName: "SQL",
+  claimedLevel: "INTERMEDIATE",
+  status: "UNDER_REVIEW",
+  verdict: {
+    id: 1,
+    systemState: "WEAK",
+    state: "WEAK",
+    pointEstimate: 0.75,
+    ciLow: 0.4793,
+    ciHigh: 0.94662,
+    threshold: 0.6,
+    ladderLevel: 5,
+    needsReview: true,
+    reasons: ["R3_INTERVAL_BELOW_THRESHOLD", "F1_WIDE_INTERVAL"],
+    rulesVersion: "rules-v1",
+    inputsHash: "0".repeat(64),
+    computedAt: "2026-12-08T10:00:00Z",
+  },
+  observations: [
+    { kind: "CODE", score: 1, sourceId: 900 },
+    { kind: "VIVA_ANSWER", score: 0.66667, sourceId: 80 },
+    { kind: "VIVA_ANSWER", score: 0.66667, sourceId: 81 },
+    { kind: "VIVA_ANSWER", score: 0.66667, sourceId: 82 },
+    { kind: "MODIFY_TASK", score: 1, sourceId: 60 },
+    { kind: "MODIFY_TASK", score: 1, sourceId: 60 },
+  ],
+  sessionId: 30,
+  answers: [
+    { answerId: 80, position: 1, question: "Why a JOIN here?", filePath: "db.py", lineStart: 3, lineEnd: 9, score: 2, scoredBy: "LLM", late: false },
+    { answerId: 81, position: 2, question: "What does the commit protect?", filePath: "db.py", lineStart: 10, lineEnd: 14, score: 2, scoredBy: "LLM", late: false },
+    { answerId: 82, position: 3, question: "Why an index on email?", filePath: "schema.sql", lineStart: 1, lineEnd: 4, score: 2, scoredBy: "FACULTY", late: true },
+  ],
+  modify: { taskId: 60, status: "DONE", runStatus: "passed", summary: "All hidden tests passed" },
+  review: null,
+  appeal: null,
+  canAppeal: false,
+};
+
+function EvidenceCardDemo() {
+  return (
+    <Block title="EvidenceCard (app screens)">
+      <p className="mb-4 max-w-2xl text-muted">
+        The verdict, the 90% interval against the threshold, the reasons in plain words, every observation with a link
+        to its source, and the limits. Calm: no motion.
+      </p>
+      <EvidenceCard card={demoCard} linkFor={(o) => `#demo-${o.kind.toLowerCase()}-${o.sourceId}`} />
     </Block>
   );
 }

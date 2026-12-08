@@ -2,8 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { AppLayout, Section, errorText } from "../../components/AppLayout";
-import { Badge, Button, DataTable, type Column } from "../../design";
-import { EVIDENCE_LEVELS, useEvidence, useIntakeMutations, useJob, type EvidenceView } from "../../lib/intake";
+import { EvidenceCard } from "../../components/EvidenceCard";
+import { EvidenceTable } from "../../components/EvidenceTable";
+import { Badge, Button } from "../../design";
+import { useEvidence, useIntakeMutations, useJob } from "../../lib/intake";
+import { useAppeal, useCard, type CardView, type ObservationView } from "../../lib/review";
+import { useScrollToHash } from "../../lib/useScrollToHash";
 import { useVivaMutations, useVivaSessions, type VivaMode, type VivaSummary } from "../../lib/viva";
 import { FormError } from "../auth/AuthLayout";
 import { evidenceSummary } from "./ClaimsPage";
@@ -13,6 +17,7 @@ export default function ClaimDetailPage() {
   const claimId = Number(useParams().id);
   const evidence = useEvidence(claimId);
   const claim = evidence.data?.claim;
+  useScrollToHash(Boolean(evidence.data));
 
   return (
     <AppLayout
@@ -24,6 +29,7 @@ export default function ClaimDetailPage() {
       {evidence.isLoading && <p className="text-muted">Loading…</p>}
       {evidence.data && claim && (
         <>
+          <CardSection claimId={claimId} />
           <Section
             title="ClaimCheck"
             description={<>Looks for evidence of “{claim.rawText}” in your selected repositories and documents. {evidenceSummary(claim)}</>}
@@ -46,6 +52,71 @@ export default function ClaimDetailPage() {
   );
 }
 
+/** FR-EC-2 / FR-EC-4: the EvidenceCard, with links to each source and the request for review. */
+function CardSection({ claimId }: { claimId: number }) {
+  const card = useCard(claimId);
+  return (
+    <Section
+      title="EvidenceCard"
+      description="What the evidence shows for this claim so far, and why. Every number links to where it came from."
+    >
+      {card.error && <FormError message={errorText(card.error)} />}
+      {card.isLoading && <p className="text-muted">Loading…</p>}
+      {card.data && (
+        <EvidenceCard card={card.data} linkFor={(o) => studentLink(card.data, o)}>
+          {card.data.canAppeal && card.data.verdict && <AppealForm claimId={claimId} verdictId={card.data.verdict.id} />}
+        </EvidenceCard>
+      )}
+    </Section>
+  );
+}
+
+/** Where a student can see an observation's source: their evidence row, viva answer or test run. */
+export function studentLink(card: CardView, o: ObservationView): string | undefined {
+  if (o.sourceId === null) return undefined;
+  if (o.kind === "CODE") return `#evidence-${o.sourceId}`;
+  if (card.sessionId === null) return undefined;
+  if (o.kind === "MODIFY_TASK") return `/app/viva/${card.sessionId}#modify-result`;
+  const answer = card.answers.find((a) => a.answerId === o.sourceId);
+  return answer ? `/app/viva/${card.sessionId}#answer-${answer.position}` : undefined;
+}
+
+const MIN_APPEAL = 20;
+
+function AppealForm({ claimId, verdictId }: { claimId: number; verdictId: number }) {
+  const appeal = useAppeal(claimId);
+  const [reason, setReason] = useState("");
+  const tooShort = reason.trim().length < MIN_APPEAL;
+  return (
+    <form
+      className="space-y-2 rounded-md border border-glass-border p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!tooShort) appeal.mutate({ verdictId, reason: reason.trim() });
+      }}
+    >
+      <label htmlFor="appeal-reason" className="block text-sm font-bold">Request a review by faculty</label>
+      <p id="appeal-help" className="text-xs text-muted">
+        Say what you think the evidence missed (at least {MIN_APPEAL} characters). A faculty member will look at the
+        card and reply with a note.
+      </p>
+      <textarea
+        id="appeal-reason"
+        aria-describedby="appeal-help"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        maxLength={2000}
+        rows={3}
+        className="w-full rounded-md border border-glass-border bg-bg p-2 text-sm"
+      />
+      <FormError message={appeal.error ? errorText(appeal.error) : null} />
+      <Button size="sm" type="submit" disabled={tooShort || appeal.isPending}>
+        {appeal.isPending ? "Sending…" : "Request review"}
+      </Button>
+    </form>
+  );
+}
+
 function RunClaimCheck({ claimId }: { claimId: number }) {
   const { analyse } = useIntakeMutations();
   const [jobId, setJobId] = useState<number | null>(null);
@@ -58,6 +129,7 @@ function RunClaimCheck({ claimId }: { claimId: number }) {
     if (status === "DONE") {
       void client.invalidateQueries({ queryKey: ["evidence", claimId] });
       void client.invalidateQueries({ queryKey: ["claims"] });
+      void client.invalidateQueries({ queryKey: ["card", claimId] });
     }
   }, [status, claimId, client]);
 
@@ -73,59 +145,6 @@ function RunClaimCheck({ claimId }: { claimId: number }) {
         <FormError message={analyse.error ? errorText(analyse.error) : (job.data?.error ?? "ClaimCheck could not finish. Try again.")} />
       )}
     </div>
-  );
-}
-
-function location(item: EvidenceView) {
-  if (item.lineStart === null) return item.filePath;
-  const lines = item.lineEnd && item.lineEnd !== item.lineStart ? `${item.lineStart}–${item.lineEnd}` : `${item.lineStart}`;
-  return `${item.filePath}:${lines}`;
-}
-
-function EvidenceTable({ items, analysed }: { items: EvidenceView[]; analysed: boolean }) {
-  const columns: Column<EvidenceView>[] = [
-    {
-      key: "level",
-      header: "Level",
-      render: (e) => <Badge tone={e.level >= 2 ? "accent" : "neutral"}>{e.level} · {EVIDENCE_LEVELS[e.level]}</Badge>,
-    },
-    { key: "source", header: "Source", render: (e) => e.source },
-    {
-      key: "where",
-      header: "Where",
-      render: (e) =>
-        e.url ? (
-          <a href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs break-all text-accent underline-offset-4 hover:underline">
-            {location(e)}
-          </a>
-        ) : (
-          <span className="font-mono text-xs break-all">{location(e)}</span>
-        ),
-    },
-    { key: "rule", header: "Rule", render: (e) => <span className="font-mono text-xs">{e.ruleId}</span> },
-    {
-      key: "authorship",
-      header: "Your share of the file",
-      render: (e) =>
-        e.authoredShare === null ? (
-          "–"
-        ) : (
-          <span className="flex flex-col gap-1">
-            {Math.round(e.authoredShare * 100)}%
-            {e.belowAuthorshipThreshold && <span className="text-xs text-muted">Mostly written by others; not used for viva questions</span>}
-          </span>
-        ),
-    },
-  ];
-
-  return (
-    <DataTable
-      caption="Evidence"
-      columns={columns}
-      rows={items}
-      rowKey={(e) => e.id}
-      empty={analysed ? "No evidence found yet in the selected sources. Add a repository or document, then run ClaimCheck again." : "Run ClaimCheck to look for evidence."}
-    />
   );
 }
 

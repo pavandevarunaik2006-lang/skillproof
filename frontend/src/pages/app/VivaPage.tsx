@@ -4,6 +4,7 @@ import { AppLayout, Section, errorText } from "../../components/AppLayout";
 import { CodeSnippet } from "../../components/CodeSnippet";
 import { Badge, Button, ButtonLink } from "../../design";
 import { RUBRIC, useViva, useVivaMutations, type AnswerResult, type CurrentQuestion, type ModifyView, type VivaView } from "../../lib/viva";
+import { useScrollToHash } from "../../lib/useScrollToHash";
 import { FormError } from "../auth/AuthLayout";
 
 /**
@@ -14,6 +15,7 @@ export default function VivaPage() {
   const sessionId = Number(useParams().id);
   const viva = useViva(sessionId);
   const view = viva.data;
+  useScrollToHash(view?.status === "FINISHED");
 
   return (
     <AppLayout
@@ -25,6 +27,7 @@ export default function VivaPage() {
             <Link to={`/app/claims/${view.claimId}`} className="text-accent underline-offset-4 hover:underline">
               ← Back to the claim
             </Link>
+            <span className="text-sm text-muted">Viva #{view.id}</span>
             {view.mode === "PRACTICE" ? (
               <Badge tone="accent">Practice: does not affect your verdict</Badge>
             ) : (
@@ -243,15 +246,17 @@ function Results({ view }: { view: VivaView }) {
         </ol>
       </Section>
       {view.modify && (
-        <Section title="Modify task">
-          {view.modify.status === "DONE" ? (
-            <RunResult task={view.modify} mode={view.mode} />
-          ) : view.modify.status === "UNAVAILABLE" ? (
-            <p className="text-muted">No modify task was available for this code. This does not count against you.</p>
-          ) : (
-            <p className="text-muted">Not attempted.</p>
-          )}
-        </Section>
+        <div id="modify-result">
+          <Section title="Modify task">
+            {view.modify.status === "DONE" ? (
+              <RunResult task={view.modify} mode={view.mode} />
+            ) : view.modify.status === "UNAVAILABLE" ? (
+              <p className="text-muted">No modify task was available for this code. This does not count against you.</p>
+            ) : (
+              <p className="text-muted">Not attempted.</p>
+            )}
+          </Section>
+        </div>
       )}
       <ButtonLink to={`/app/claims/${view.claimId}`} variant="secondary">Back to the claim</ButtonLink>
     </>
@@ -260,7 +265,7 @@ function Results({ view }: { view: VivaView }) {
 
 function ResultItem({ result }: { result: AnswerResult }) {
   return (
-    <li className="space-y-2 border-b border-glass-border pb-6 last:border-0 last:pb-0">
+    <li id={`answer-${result.position}`} className="space-y-2 border-b border-glass-border pb-6 last:border-0 last:pb-0">
       <p className="font-medium text-text">
         {result.position}. {result.question}
       </p>
