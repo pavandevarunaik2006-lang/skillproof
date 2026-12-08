@@ -88,4 +88,70 @@ public final class AiDtos {
                                   @JsonProperty("rejected_reason") String rejectedReason,
                                   @JsonProperty("llm_call") LlmCall llmCall) {
     }
+
+    // ------------------------------------------------------------------ CodeViva (M2)
+
+    public record SnippetRef(@JsonProperty("evidence_id") long evidenceId,
+                             @JsonProperty("repo_key") String repoKey,
+                             @JsonProperty("file_path") String filePath,
+                             @JsonProperty("line_start") Integer lineStart,
+                             @JsonProperty("line_end") Integer lineEnd) {
+    }
+
+    public record QuestionsRequest(@JsonProperty("skill_name") String skillName, String seed,
+                                   List<SnippetRef> snippets,
+                                   @JsonProperty("max_questions") int maxQuestions) {
+    }
+
+    public record SnippetOut(@JsonProperty("evidence_id") long evidenceId,
+                             @JsonProperty("file_path") String filePath,
+                             @JsonProperty("line_start") int lineStart,
+                             @JsonProperty("line_end") int lineEnd,
+                             String code,
+                             @JsonProperty("snippet_hash") String snippetHash) {
+    }
+
+    public record QuestionOut(@JsonProperty("evidence_id") long evidenceId,
+                              @JsonProperty("snippet_hash") String snippetHash,
+                              String text,
+                              @JsonProperty("file_path") String filePath,
+                              @JsonProperty("line_start") int lineStart,
+                              @JsonProperty("line_end") int lineEnd) {
+    }
+
+    public record QuestionsResponse(List<SnippetOut> snippets, List<QuestionOut> questions, int discarded,
+                                    @JsonProperty("llm_calls") List<LlmCall> llmCalls) {
+    }
+
+    public record GradeRequest(String question,
+                               @JsonProperty("file_path") String filePath,
+                               @JsonProperty("line_start") int lineStart,
+                               @JsonProperty("line_end") int lineEnd,
+                               String snippet, String answer) {
+    }
+
+    public record GradeResponse(String status, Integer score, String quote, String rationale, String reason,
+                                @JsonProperty("llm_calls") List<LlmCall> llmCalls) {
+    }
+
+    public record TaskRequest(@JsonProperty("task_key") String taskKey,
+                              @JsonProperty("skill_name") String skillName,
+                              @JsonProperty("repo_key") String repoKey,
+                              @JsonProperty("file_path") String filePath,
+                              @JsonProperty("line_start") int lineStart,
+                              @JsonProperty("line_end") int lineEnd) {
+    }
+
+    public record TaskResponse(String status,
+                               @JsonProperty("file_path") String filePath,
+                               String instruction, String original, String reason,
+                               @JsonProperty("llm_calls") List<LlmCall> llmCalls) {
+    }
+
+    public record RunRequest(@JsonProperty("task_key") String taskKey, String content) {
+    }
+
+    public record RunResponse(String status, boolean passed, String summary, String output, String patch,
+                              @JsonProperty("log_ref") String logRef) {
+    }
 }

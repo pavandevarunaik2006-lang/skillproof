@@ -10,12 +10,12 @@ import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** A background task the student can poll (D12): repo ingest or a ClaimCheck run. */
+/** A background task the student can poll (D12): repo ingest, a ClaimCheck run, or CodeViva work. */
 @Entity
 @Table(name = "jobs")
 public class Job extends BaseEntity {
 
-    public enum Type { INGEST, CLAIMCHECK }
+    public enum Type { INGEST, CLAIMCHECK, VIVA_PREPARE, VIVA_GRADE, MODIFY_RUN }
 
     public enum Status { QUEUED, RUNNING, DONE, FAILED }
 

@@ -7,7 +7,7 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration
-@EnableConfigurationProperties(IntakeProperties.class)
+@EnableConfigurationProperties({IntakeProperties.class, VivaProperties.class})
 public class IntakeConfig {
 
     /** Runs ingest and ClaimCheck jobs in the background (D12). Small on purpose: one college server. */

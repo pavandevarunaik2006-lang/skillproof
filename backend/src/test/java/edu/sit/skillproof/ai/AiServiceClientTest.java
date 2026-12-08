@@ -72,4 +72,51 @@ class AiServiceClientTest {
                     assertThat(e.getProblemType()).isEqualTo("ai-service-error");
                 });
     }
+
+    @Test
+    void vivaQuestionsAreReadFromSnakeCase() {
+        server.expect(requestTo("http://ai.test/ai/v1/viva/questions"))
+                .andExpect(jsonPath("$.skill_name").value("Java"))
+                .andExpect(jsonPath("$.snippets[0].repo_key").value("repo-1"))
+                .andExpect(jsonPath("$.max_questions").value(5))
+                .andRespond(withSuccess("""
+                        {"snippets":[{"evidence_id":4,"file_path":"A.java","line_start":1,"line_end":30,
+                          "code":"class A {}","snippet_hash":"%s"}],
+                         "questions":[{"evidence_id":4,"snippet_hash":"%s","text":"Why?","file_path":"A.java",
+                          "line_start":2,"line_end":5}],
+                         "discarded":1,
+                         "llm_calls":[{"purpose":"viva_questions","model":"fake","prompt_hash":"%s",
+                          "input_tokens":3,"output_tokens":4,"latency_ms":0,"schema_valid":true}]}
+                        """.formatted("h".repeat(64), "h".repeat(64), "p".repeat(64)), MediaType.APPLICATION_JSON));
+
+        AiDtos.QuestionsResponse response = client.vivaQuestions(new AiDtos.QuestionsRequest("Java", "seed",
+                List.of(new AiDtos.SnippetRef(4, "repo-1", "A.java", 1, 3)), 5));
+
+        assertThat(response.questions()).containsExactly(
+                new AiDtos.QuestionOut(4, "h".repeat(64), "Why?", "A.java", 2, 5));
+        assertThat(response.snippets().get(0).code()).isEqualTo("class A {}");
+        assertThat(response.llmCalls().get(0).promptHash()).isEqualTo("p".repeat(64));
+    }
+
+    @Test
+    void gradeTaskAndRunCallsMapTheirFields() {
+        server.expect(requestTo("http://ai.test/ai/v1/viva/grade")).andRespond(withSuccess("""
+                {"status":"FLAGGED","score":null,"quote":null,"rationale":null,"reason":"quote mismatch","llm_calls":[]}
+                """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://ai.test/ai/v1/modify/task"))
+                .andExpect(jsonPath("$.task_key").value("task-9"))
+                .andRespond(withSuccess("""
+                        {"status":"READY","file_path":"a.py","instruction":"Add x.","original":"x = 1","reason":null,
+                         "llm_calls":[]}
+                        """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://ai.test/ai/v1/modify/run")).andRespond(withSuccess("""
+                {"status":"passed","passed":true,"summary":"All hidden tests passed.","output":"ok","patch":"+x",
+                 "log_ref":"task-9/runs/run-1.log"}
+                """, MediaType.APPLICATION_JSON));
+
+        assertThat(client.grade(new AiDtos.GradeRequest("q", "a.py", 1, 2, "s", "a")).reason()).isEqualTo("quote mismatch");
+        assertThat(client.modifyTask(new AiDtos.TaskRequest("task-9", "Python", "repo-1", "a.py", 1, 2)).instruction())
+                .isEqualTo("Add x.");
+        assertThat(client.modifyRun(new AiDtos.RunRequest("task-9", "x")).logRef()).isEqualTo("task-9/runs/run-1.log");
+    }
 }

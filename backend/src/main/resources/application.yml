@@ -77,3 +77,11 @@ skillproof:
       max-upload-mb: 10      # FR-EV-3
       max-pdf-pages: 100
       max-selected-repos: 10
+  viva:
+    question-time-limit-s: 180   # FR-CV-2: 3 minutes per question
+    late-grace-s: 5
+    min-questions: 3             # FR-CV-1: 3-5 questions per claim
+    max-questions: 5
+    max-snippets: 3
+  llm:
+    daily-cap-per-student: ${LLM_DAILY_CAP_PER_STUDENT:200}   # NFR-10

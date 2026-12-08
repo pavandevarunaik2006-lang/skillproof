@@ -74,6 +74,26 @@ public class AiServiceClient {
         return call(() -> http.post().uri("/ai/v1/explain").body(request).retrieve().body(ExplainResponse.class));
     }
 
+    public AiDtos.QuestionsResponse vivaQuestions(AiDtos.QuestionsRequest request) {
+        return call(() -> http.post().uri("/ai/v1/viva/questions").body(request).retrieve()
+                .body(AiDtos.QuestionsResponse.class));
+    }
+
+    public AiDtos.GradeResponse grade(AiDtos.GradeRequest request) {
+        return call(() -> http.post().uri("/ai/v1/viva/grade").body(request).retrieve()
+                .body(AiDtos.GradeResponse.class));
+    }
+
+    public AiDtos.TaskResponse modifyTask(AiDtos.TaskRequest request) {
+        return call(() -> http.post().uri("/ai/v1/modify/task").body(request).retrieve()
+                .body(AiDtos.TaskResponse.class));
+    }
+
+    public AiDtos.RunResponse modifyRun(AiDtos.RunRequest request) {
+        return call(() -> http.post().uri("/ai/v1/modify/run").body(request).retrieve()
+                .body(AiDtos.RunResponse.class));
+    }
+
     private <T> T call(Supplier<T> request) {
         try {
             return request.get();
