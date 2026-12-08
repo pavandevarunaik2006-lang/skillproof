@@ -53,6 +53,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         // CodeViva is students only; checked before request bodies are validated.
                         .requestMatchers("/api/v1/viva/**", "/api/v1/claims/*/viva").hasRole("STUDENT")
+                        // M3: appeals and deletion are students only; review and marking are staff only.
+                        .requestMatchers("/api/v1/verdicts/*/appeal", "/api/v1/me/data").hasRole("STUDENT")
+                        .requestMatchers("/api/v1/review/**", "/api/v1/marking/**").hasAnyRole("FACULTY", "ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();

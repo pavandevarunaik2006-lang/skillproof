@@ -80,6 +80,14 @@ public class VivaAnswer extends BaseEntity {
         gradeNote = note;
     }
 
+    /** F3: faculty mark a flagged answer; this score then counts instead of the missing LLM grade. */
+    public void scoredByFaculty(int score) {
+        if (score < 0 || score > 3) {
+            throw new IllegalArgumentException("score must be 0-3");
+        }
+        facultyScore = score;
+    }
+
     public long getQuestionId() {
         return questionId;
     }

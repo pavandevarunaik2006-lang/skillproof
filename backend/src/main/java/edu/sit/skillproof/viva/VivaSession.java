@@ -77,6 +77,11 @@ public class VivaSession extends BaseEntity {
         finishedAt = at;
     }
 
+    /** NFR-11 / D13: faculty can give a student more time on every question of this viva. */
+    public void extendTime(int extraSeconds) {
+        timeExtensionS += extraSeconds;
+    }
+
     public long getUserId() {
         return userId;
     }

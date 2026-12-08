@@ -85,3 +85,10 @@ skillproof:
     max-snippets: 3
   llm:
     daily-cap-per-student: ${LLM_DAILY_CAP_PER_STUDENT:200}   # NFR-10
+  scoring:
+    rules-version: rules-v1       # change whenever a value below changes (NFR-7)
+    beginner: 0.50                # R2 thresholds per claimed level (D1)
+    intermediate: 0.60
+    advanced: 0.70
+    max-interval-width: 0.35      # F1
+    credible-mass: 0.90           # 90% credible interval

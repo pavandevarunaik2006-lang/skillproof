@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import edu.sit.skillproof.scoring.VerdictService;
 import edu.sit.skillproof.ai.AiDtos;
 import edu.sit.skillproof.ai.AiServiceClient;
 import edu.sit.skillproof.audit.AuditService;
@@ -77,11 +78,13 @@ class ClaimServiceTest {
         return value;
     }
 
+    VerdictService verdicts = mock(VerdictService.class);
+
     @BeforeEach
     void setUp() throws Exception {
         service = new ClaimService(claims, evidence, skills, repos, repoFiles, documents, llmCalls, users, ai, jobs,
                 consents, audit, new TransactionTemplate(mock(PlatformTransactionManager.class)),
-                TestIntake.properties(), Clock.fixed(NOW, ZoneOffset.UTC));
+                verdicts, TestIntake.properties(), Clock.fixed(NOW, ZoneOffset.UTC));
         skill = entity(Skill.class, 1);
         ReflectionTestUtils.setField(skill, "code", "transactions");
         ReflectionTestUtils.setField(skill, "name", "Database transactions");

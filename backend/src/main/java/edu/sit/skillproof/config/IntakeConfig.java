@@ -1,5 +1,6 @@
 package edu.sit.skillproof.config;
 
+import edu.sit.skillproof.scoring.ScoringProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -7,7 +8,7 @@ import org.springframework.core.task.TaskExecutor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 @Configuration
-@EnableConfigurationProperties({IntakeProperties.class, VivaProperties.class})
+@EnableConfigurationProperties({IntakeProperties.class, VivaProperties.class, ScoringProperties.class})
 public class IntakeConfig {
 
     /** Runs ingest and ClaimCheck jobs in the background (D12). Small on purpose: one college server. */

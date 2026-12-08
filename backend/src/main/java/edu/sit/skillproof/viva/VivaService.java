@@ -16,6 +16,7 @@ import edu.sit.skillproof.llm.LlmUsage;
 import edu.sit.skillproof.repo.RepoFile;
 import edu.sit.skillproof.repo.SourceRepo;
 import edu.sit.skillproof.repo.SourceRepoRepository;
+import edu.sit.skillproof.scoring.VerdictService;
 import edu.sit.skillproof.skill.Skill;
 import edu.sit.skillproof.skill.SkillRepository;
 import edu.sit.skillproof.user.User;
@@ -66,6 +67,7 @@ public class VivaService {
     private final AuditService audit;
     private final LlmUsage llm;
     private final TransactionTemplate transactions;
+    private final VerdictService verdicts;
     private final VivaProperties settings;
     private final Clock clock;
 
@@ -73,7 +75,8 @@ public class VivaService {
                        ModifyTaskRepository tasks, ClaimRepository claims, EvidenceItemRepository evidence,
                        SourceRepoRepository repos, SkillRepository skills, UserRepository users, AiServiceClient ai,
                        JobService jobs, ConsentService consents, AuditService audit, LlmUsage llm,
-                       TransactionTemplate transactions, VivaProperties settings, Clock clock) {
+                       TransactionTemplate transactions, VerdictService verdicts, VivaProperties settings,
+                       Clock clock) {
         this.sessions = sessions;
         this.questions = questions;
         this.answers = answers;
@@ -89,6 +92,7 @@ public class VivaService {
         this.audit = audit;
         this.llm = llm;
         this.transactions = transactions;
+        this.verdicts = verdicts;
         this.settings = settings;
         this.clock = clock;
     }
@@ -436,6 +440,7 @@ public class VivaService {
             }
             answers.save(current);
         });
+        verdicts.recomputeForSession(q.getSessionId());
         return Map.of("answerId", answerId);
     }
 
@@ -490,6 +495,7 @@ public class VivaService {
             }
             tasks.save(current);
         });
+        verdicts.recomputeForSession(task.getSessionId());
         return Map.of("taskId", taskId, "passed", result != null && result.passed());
     }
 
@@ -509,6 +515,7 @@ public class VivaService {
             sessions.save(session);
             audit.record(actor, "viva_session", sessionId, "FINISH", null, Map.of("mode", session.getMode().name()));
         });
+        verdicts.recomputeForSession(sessionId);
         return view(userId, sessionId);
     }
 

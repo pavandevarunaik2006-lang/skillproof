@@ -1,5 +1,6 @@
 package edu.sit.skillproof.claim;
 
+import edu.sit.skillproof.review.EvidenceCardService;
 import edu.sit.skillproof.security.CurrentUser;
 import edu.sit.skillproof.user.AccountService;
 import jakarta.validation.Valid;
@@ -24,10 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/claims")
 public class ClaimController {
 
+    private final EvidenceCardService cards;
     private final ClaimService claims;
     private final AccountService accounts;
 
-    public ClaimController(ClaimService claims, AccountService accounts) {
+    public ClaimController(ClaimService claims, AccountService accounts, EvidenceCardService cards) {
+        this.cards = cards;
         this.claims = claims;
         this.accounts = accounts;
     }
@@ -73,5 +76,13 @@ public class ClaimController {
     public ClaimService.EvidenceList evidence(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
         boolean staff = !"STUDENT".equals(jwt.getClaimAsString("role"));
         return claims.evidenceList(CurrentUser.id(jwt), staff, id);
+    }
+
+    /** FR-EC-2: the EvidenceCard. Students see their own; faculty and admins any. */
+    @GetMapping("/{id}/card")
+    @PreAuthorize("hasAnyRole('STUDENT', 'FACULTY', 'ADMIN')")
+    public EvidenceCardService.CardView card(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        boolean staff = !"STUDENT".equals(jwt.getClaimAsString("role"));
+        return cards.card(CurrentUser.id(jwt), staff, id);
     }
 }

@@ -60,6 +60,11 @@ public class Claim extends BaseEntity {
         this.analyzedAt = at;
     }
 
+    /** Set only by the verdict and review code (FR-EC-4: "Under review"). */
+    public void updateStatus(Status status) {
+        this.status = status;
+    }
+
     public long getUserId() {
         return userId;
     }

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import edu.sit.skillproof.scoring.VerdictService;
 import edu.sit.skillproof.ai.AiDtos;
 import edu.sit.skillproof.ai.AiServiceClient;
 import edu.sit.skillproof.audit.AuditService;
@@ -139,10 +140,13 @@ class VivaServiceTest {
         return rows;
     }
 
+    VerdictService verdicts = mock(VerdictService.class);
+
     @BeforeEach
     void setUp() throws Exception {
         service = new VivaService(sessions, questions, answers, tasks, claims, evidence, repos, skills, users, ai, jobs,
-                consents, audit, llm, new TransactionTemplate(mock(PlatformTransactionManager.class)), SETTINGS, clock);
+                consents, audit, llm, new TransactionTemplate(mock(PlatformTransactionManager.class)), verdicts,
+                SETTINGS, clock);
 
         sessionRows = store(sessions);
         questionRows = store(questions);

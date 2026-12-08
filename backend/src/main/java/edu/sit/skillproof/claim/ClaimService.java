@@ -16,6 +16,7 @@ import edu.sit.skillproof.repo.RepoFile;
 import edu.sit.skillproof.repo.RepoFileRepository;
 import edu.sit.skillproof.repo.SourceRepo;
 import edu.sit.skillproof.repo.SourceRepoRepository;
+import edu.sit.skillproof.scoring.VerdictService;
 import edu.sit.skillproof.skill.Skill;
 import edu.sit.skillproof.skill.SkillRepository;
 import edu.sit.skillproof.user.User;
@@ -55,14 +56,15 @@ public class ClaimService {
     private final ConsentService consents;
     private final AuditService audit;
     private final TransactionTemplate transactions;
+    private final VerdictService verdicts;
     private final String githubWebUrl;
     private final Clock clock;
 
     public ClaimService(ClaimRepository claims, EvidenceItemRepository evidence, SkillRepository skills,
                         SourceRepoRepository repos, RepoFileRepository repoFiles, DocumentRepository documents,
                         LlmCallRepository llmCalls, UserRepository users, AiServiceClient ai, JobService jobs, ConsentService consents,
-                        AuditService audit, TransactionTemplate transactions, IntakeProperties properties,
-                        Clock clock) {
+                        AuditService audit, TransactionTemplate transactions, VerdictService verdicts,
+                        IntakeProperties properties, Clock clock) {
         this.claims = claims;
         this.evidence = evidence;
         this.skills = skills;
@@ -76,6 +78,7 @@ public class ClaimService {
         this.consents = consents;
         this.audit = audit;
         this.transactions = transactions;
+        this.verdicts = verdicts;
         this.githubWebUrl = properties.github().webUrl();
         this.clock = clock;
     }
@@ -184,6 +187,7 @@ public class ClaimService {
                         call.outputTokens(), call.latencyMs(), call.schemaValid(), actor));
             }
         });
+        verdicts.recompute(claimId);
         int maxLevel = items.stream().mapToInt(EvidenceItem::getLevel).max().orElse(0);
         return Map.of("claimId", claimId, "evidenceCount", items.size(), "maxLevel", maxLevel);
     }

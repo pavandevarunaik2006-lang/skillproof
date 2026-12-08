@@ -23,6 +23,7 @@ import edu.sit.skillproof.github.GitHubController;
 import edu.sit.skillproof.github.GitHubService;
 import edu.sit.skillproof.job.JobController;
 import edu.sit.skillproof.job.JobService;
+import edu.sit.skillproof.review.EvidenceCardService;
 import edu.sit.skillproof.repo.RepoController;
 import edu.sit.skillproof.repo.RepoService;
 import edu.sit.skillproof.user.AccountService;
@@ -67,6 +68,8 @@ class EvidenceRoleRulesTest {
     ClaimService claims;
     @MockitoBean
     JobService jobs;
+    @MockitoBean
+    EvidenceCardService cards;
 
     static JwtRequestPostProcessor as(Role role) {
         return jwt().jwt(j -> j.subject("7").claim("role", role.name()))
