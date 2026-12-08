@@ -38,9 +38,12 @@ The React app calls only this API.
 | POST | `/claims/{id}/analyze` | Student | Start a CLAIMCHECK job; returns `{claimId, jobId}` | FR-CC-2 | M1 |
 | GET | `/jobs/{id}` | Student | Job status (QUEUED, RUNNING, DONE, FAILED), result or error; own jobs only | D12 | M1 |
 | GET | `/claims/{id}/evidence` | Student (own), Faculty, Admin | Claim, explanation and evidence items with level, rule ID, file and lines, GitHub link at the analysed commit, and authorship share | FR-CC-3, FR-CC-4, FR-EV-4 | M1 |
-| POST | `/claims/{id}/viva` | Student | Start a viva session (ASSESSED or PRACTICE) | FR-CV-1, FR-CV-5 | M2 |
-| POST | `/viva/{sessionId}/answers` | Student | Submit an answer | FR-CV-2 | M2 |
-| POST | `/viva/{sessionId}/modify` | Student | Submit a patch for the modify task | FR-CV-4 | M2 |
+| POST | `/claims/{id}/viva` | Student | Body `{mode}` (ASSESSED or PRACTICE); starts a VIVA_PREPARE job and returns `{sessionId, jobId}`. An unfinished assessed viva is returned instead of a new one; a finished one gives 409 `viva-already-taken`. 409 `no-eligible-code` without student-authored level 2–3 code; 429 `llm-daily-cap` over the daily cap | FR-CV-1, FR-CV-5, NFR-10, D32 | M2 |
+| GET | `/claims/{id}/viva` | Student | The claim's viva sessions | FR-CV-5 | M2 |
+| GET | `/viva/{sessionId}` | Student | Session state: the current question with its code and seconds left, the modify task once every question is answered, and per-answer feedback once finished. **Showing a question starts its timer** | FR-CV-2, US-4 | M2 |
+| POST | `/viva/{sessionId}/answers` | Student | Body `{questionId, answer}` (≤ 10,000 chars); only the current question; late answers are kept and flagged; grading runs in the background | FR-CV-2, FR-CV-3 | M2 |
+| POST | `/viva/{sessionId}/modify` | Student | Body `{content}`: the whole edited file (≤ 200,000 chars); hidden tests run in the sandbox (MODIFY_RUN job). Assessed: one run; practice: any number | FR-CV-4, D35, D36 | M2 |
+| POST | `/viva/{sessionId}/finish` | Student | Closes the viva and shows feedback; needs every question answered | FR-CV-2 | M2 |
 | GET | `/claims/{id}/card` | Student, Faculty | EvidenceCard | FR-EC-1, FR-EC-2 | M3 |
 | POST | `/verdicts/{id}/appeal` | Student | Request review | FR-EC-4 | M3 |
 | GET | `/review/queue` | Faculty | Flagged cards and appeals, oldest first | FR-FR-1 | M3 |
@@ -65,10 +68,10 @@ Reachable only on the internal Docker network. Every request carries `X-Service-
 | DELETE | `/ai/v1/workspaces/{key}` | Delete a clone | NFR-1 | M1 |
 | POST | `/ai/v1/claimcheck` | Run rule-based analyzers for a skill over clones and document text; return evidence items (strongest first) | FR-CC-2 | M1 |
 | POST | `/ai/v1/normalize-claim` | Map free text to up to three skills (D25) | FR-CC-1 | M1 |
-| POST | `/ai/v1/viva/questions` | Generate questions from snippets | FR-CV-1 | M2 |
-| POST | `/ai/v1/viva/grade` | Grade one answer; schema-validated JSON | FR-CV-3 | M2 |
-| POST | `/ai/v1/modify/task` | Generate a change request + hidden tests; verify the reference patch | FR-CV-4 | M2 |
-| POST | `/ai/v1/modify/run` | Apply a student patch and run tests in the sandbox | FR-CV-4, NFR-5 | M2 |
+| POST | `/ai/v1/viva/questions` | Read snippet windows (≤ 60 lines) around evidence, generate questions per snippet, keep only those citing the snippet; returns snippets with hashes | FR-CV-1 | M2 |
+| POST | `/ai/v1/viva/grade` | Grade one answer; schema and quote checked, retried once, else FLAGGED | FR-CV-3, F3 | M2 |
+| POST | `/ai/v1/modify/task` | Generate a change request, hidden tests and a reference; READY only if the tests fail on the original and pass on the reference in the sandbox | FR-CV-4 | M2 |
+| POST | `/ai/v1/modify/run` | Run the hidden tests on the student's file in the sandbox; returns pass or fail, a summary, the unified diff and the log reference | FR-CV-4, NFR-5 | M2 |
 | POST | `/ai/v1/explain` | Rephrase stored facts into a short explanation; falls back to a template if the LLM mentions anything not in the facts | FR-CC-4 | M1 |
 
 Long-running calls return `202` with a job ID. Responses that used the LLM include an `llm_calls` array (purpose, model, prompt hash, tokens, latency, schema validity); the backend stores it (D7).
@@ -78,4 +81,4 @@ Long-running calls return `202` with a job ID. Responses that used the LLM inclu
 | Method | Path | Purpose | Status |
 | --- | --- | --- | --- |
 | GET | `/health` | Liveness and Docker reachability | M0 |
-| POST | `/run` | Run a test bundle in a no-network container (1 CPU, 512 MB, 30 s) | M2 |
+| POST | `/run` | Body `{language: python \| node \| java, files: [{path: src/… or test/…, content}]}`; runs a fixed command per language in a throwaway container: no network, 1 CPU, 512 MB, read-only root, 30 s. Returns `{status: passed \| failed \| timeout \| error, exit_code, duration_ms, output}`; 503 if Docker or the runner image is missing | M2 |

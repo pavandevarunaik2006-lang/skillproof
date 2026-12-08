@@ -59,6 +59,8 @@ On Linux/macOS use `.venv/bin/` instead of `.venv/Scripts/`.
 - **Security**: every new controller declares its roles (`@PreAuthorize` or the rules in `SecurityConfig`). Endpoints that touch GitHub or evidence call `ConsentService.requireActiveConsent` first.
 - **Long work** (cloning, ClaimCheck) runs as a `Job`: `JobService.submit` starts it after the transaction commits; the UI polls `GET /jobs/{id}`.
 - **Evidence levels** come only from analyzer rules (`ai-service/app/analyzers/`); each rule has an ID and a table-driven test. Documents never give more than level 1 (D31).
+- **CodeViva**: questions keep their own snippet copy (D33); the LLM only writes questions and modify tasks and grades one answer. A modify task is used only after the sandbox shows its tests fail before and pass after (D35). Viva screens: no 3D, no animation, plain-text timer.
+- **Sandbox commands** live only in `sandbox-runner/app/runner.py` (D37); never let a caller choose what runs.
 - **Hibernate `validate`**: map `CHAR(n)` columns with `columnDefinition = "CHAR(n)"`.
 - **Frontend design**: tokens only from `src/design/tokens.css` (CSS variables exposed to Tailwind via `@theme` in `index.css`) and `src/design/motion.ts`. No hard-coded colours, durations or easings in components. Show new components on `/design`.
 - **Two layers**: the public site can be fully 3D and animated; app screens are calm. **Viva and review screens contain no 3D and no distracting motion.**

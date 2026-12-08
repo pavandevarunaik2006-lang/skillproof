@@ -31,7 +31,8 @@ docker compose up --build
 - App: http://localhost:3000 (style guide at `/design`)
 - Backend API docs: http://localhost:8080/swagger-ui.html
 - The seeded admin account comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
-- No LLM key is needed: `LLM_PROVIDER=fake` uses a deterministic fake grader.
+- No LLM key is needed: `LLM_PROVIDER=fake` uses a deterministic fake grader, question writer and modify-task writer.
+- Compose also builds three small runner images (`skillproof-runner-python`, `-node`, `-java`) for modify tasks; their services exit immediately, which is expected.
 
 ### Connecting GitHub (optional)
 
@@ -64,8 +65,8 @@ The browser talks only to the backend. The backend owns the database and compute
 | --- | --- | --- |
 | M0 Skeleton | Monorepo, Compose, schema, auth + roles, consent, design system, landing page | Done |
 | M1 Evidence and ClaimCheck | GitHub App, cloning, authorship, analyzers, evidence list | Done |
-| M2 CodeViva | Questions, timed answers, grading, modify tasks | Next |
-| M3 EvidenceCard and review | Scoring, faculty queue, appeals, deletion, end-to-end test | |
+| M2 CodeViva | Questions, timed answers, grading, modify tasks | Done |
+| M3 EvidenceCard and review | Scoring, faculty queue, appeals, deletion, end-to-end test | Next |
 | M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | |
 | M5 Evaluation | Agreement and calibration scripts, hardening | |
 

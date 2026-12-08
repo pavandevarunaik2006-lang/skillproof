@@ -10,3 +10,10 @@ Every font, image, model and sound used by SkillProof, with its licence. Add a r
 | Hero poster | Landing page, shown before and instead of WebGL | CSS gradients and inline SVG written for this project | Project's own |
 
 No downloaded 3D models, stock images or third-party logos are used.
+
+## Software inside the sandbox runner images
+
+| Software | Where used | Source | Licence |
+| --- | --- | --- | --- |
+| JUnit Platform Console Standalone 1.11.4 | Java modify tasks (`sandbox-runner/images/java`) | Maven Central, downloaded at image build | Eclipse Public License 2.0 |
+| pytest 8 | Python modify tasks (`sandbox-runner/images/python`) | PyPI, installed at image build | MIT |
