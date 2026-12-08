@@ -1,9 +1,15 @@
-# Runtime dependencies. Heavier analysis libraries (tree-sitter, GitPython,
-# sentence-transformers, scikit-learn, SciPy, NetworkX) are added in the
-# milestone that first uses them (D20), to keep the M0 image small.
+# Runtime dependencies. Heavier libraries are added in the milestone that first
+# uses them (D20). M1: tree-sitter grammars (FR-CC-2), scikit-learn (FR-CC-1, D25).
+# git itself comes from the Docker image; repos are cloned with the git CLI (D26).
 fastapi>=0.115,<1
 uvicorn[standard]>=0.32,<1
 pydantic>=2.9,<3
 pydantic-settings>=2.6,<3
 jsonschema>=4.23,<5
 httpx>=0.28,<1
+tree-sitter>=0.25,<0.28
+tree-sitter-java>=0.23,<0.24
+tree-sitter-python>=0.25,<0.26
+tree-sitter-javascript>=0.25,<0.26
+tree-sitter-typescript>=0.23,<0.24
+scikit-learn>=1.6,<2

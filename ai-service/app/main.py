@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, FastAPI
 from app.config import get_settings
 from app.llm.factory import build_llm_client
 from app.prompts import PromptRegistry
+from app.routes import router as m1_router
 from app.security import require_service_token
 
 
@@ -46,3 +47,4 @@ def ping() -> dict:
 
 
 app.include_router(v1)
+app.include_router(m1_router)

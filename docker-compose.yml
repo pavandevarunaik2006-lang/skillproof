@@ -59,6 +59,9 @@ services:
       LLM_MODEL: ${LLM_MODEL}
       LLM_API_KEY: ${LLM_API_KEY}
       SANDBOX_RUNNER_URL: http://sandbox-runner:8100
+      WORKSPACE_DIR: /workspace
+    volumes:
+      - ai-workspace:/workspace  # cloned repos (FR-EV-2); removed per repo on re-ingest or deletion
     # No published ports: reachable only from the backend on the internal network.
     networks: [internal, egress]
 
@@ -87,3 +90,4 @@ networks:
 
 volumes:
   mysql-data: {}
+  ai-workspace: {}

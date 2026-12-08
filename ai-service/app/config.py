@@ -18,6 +18,12 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     prompts_dir: Path = SERVICE_ROOT / "prompts"
     sandbox_runner_url: str = "http://sandbox-runner:8100"
+    # Where cloned repositories live (a Docker volume in compose).
+    workspace_dir: Path = Path("/workspace")
+    max_repo_mb: int = 50  # FR-EV-2
+    git_timeout_s: int = 180
+    # Tests clone from local folders; production accepts only https://github.com/ URLs.
+    allow_local_clone: bool = False
 
 
 @lru_cache
