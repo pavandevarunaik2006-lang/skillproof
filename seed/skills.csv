@@ -1,51 +1,51 @@
-code,name,category,taxonomy_source,taxonomy_id
-java,Java,Programming languages,CUSTOM,
-python,Python,Programming languages,CUSTOM,
-javascript,JavaScript,Programming languages,CUSTOM,
-typescript,TypeScript,Programming languages,CUSTOM,
-c,C,Programming languages,CUSTOM,
-cpp,C++,Programming languages,CUSTOM,
-kotlin,Kotlin,Programming languages,CUSTOM,
-go,Go,Programming languages,CUSTOM,
-html-css,HTML and CSS,Web frontend,CUSTOM,
-react,React,Web frontend,CUSTOM,
-react-hooks,React Hooks,Web frontend,CUSTOM,
-redux,Redux state management,Web frontend,CUSTOM,
-nextjs,Next.js,Web frontend,CUSTOM,
-angular,Angular,Web frontend,CUSTOM,
-tailwind,Tailwind CSS,Web frontend,CUSTOM,
-nodejs,Node.js,Backend,CUSTOM,
-express,Express.js,Backend,CUSTOM,
-spring-boot,Spring Boot,Backend,CUSTOM,
-spring-security,Spring Security,Backend,CUSTOM,
-jpa-hibernate,JPA and Hibernate,Backend,CUSTOM,
-django,Django,Backend,CUSTOM,
-flask,Flask,Backend,CUSTOM,
-fastapi,FastAPI,Backend,CUSTOM,
-rest-api,REST API design,Backend,CUSTOM,
-graphql,GraphQL,Backend,CUSTOM,
-sql,SQL,Databases,CUSTOM,
-mysql,MySQL,Databases,CUSTOM,
-postgresql,PostgreSQL,Databases,CUSTOM,
-mongodb,MongoDB,Databases,CUSTOM,
-db-design,Database design and normalisation,Databases,CUSTOM,
-transactions,Database transactions,Databases,CUSTOM,
-git,Git,Tools and DevOps,CUSTOM,
-docker,Docker,Tools and DevOps,CUSTOM,
-ci-cd,CI/CD pipelines,Tools and DevOps,CUSTOM,
-linux-shell,Linux shell scripting,Tools and DevOps,CUSTOM,
-data-structures,Data structures,CS fundamentals,CUSTOM,
-algorithms,Algorithms,CS fundamentals,CUSTOM,
-oop,Object-oriented programming,CS fundamentals,CUSTOM,
-recursion,Recursion,CS fundamentals,CUSTOM,
-concurrency,Concurrency and multithreading,CS fundamentals,CUSTOM,
-networking,Computer networking,CS fundamentals,CUSTOM,
-unit-testing,Unit testing,Testing,CUSTOM,
-junit,JUnit,Testing,CUSTOM,
-pytest,pytest,Testing,CUSTOM,
-jest,Jest,Testing,CUSTOM,
-pandas,pandas,Data and ML,CUSTOM,
-numpy,NumPy,Data and ML,CUSTOM,
-scikit-learn,scikit-learn,Data and ML,CUSTOM,
-machine-learning,Machine learning,Data and ML,CUSTOM,
-android,Android development,Mobile,CUSTOM,
+code,name,category,taxonomy_source,taxonomy_id,aliases
+java,Java,Programming languages,CUSTOM,,core java|java se
+python,Python,Programming languages,CUSTOM,,python3|py
+javascript,JavaScript,Programming languages,CUSTOM,,js|ecmascript|es6
+typescript,TypeScript,Programming languages,CUSTOM,,ts
+c,C,Programming languages,CUSTOM,,c language|c programming
+cpp,C++,Programming languages,CUSTOM,,c plus plus|cplusplus
+kotlin,Kotlin,Programming languages,CUSTOM,,kt
+go,Go,Programming languages,CUSTOM,,golang
+html-css,HTML and CSS,Web frontend,CUSTOM,,html|css|html5|css3
+react,React,Web frontend,CUSTOM,,reactjs|react.js
+react-hooks,React Hooks,Web frontend,CUSTOM,,hooks|custom hooks
+redux,Redux state management,Web frontend,CUSTOM,,redux toolkit|rtk
+nextjs,Next.js,Web frontend,CUSTOM,,next|nextjs
+angular,Angular,Web frontend,CUSTOM,,angularjs
+tailwind,Tailwind CSS,Web frontend,CUSTOM,,tailwindcss
+nodejs,Node.js,Backend,CUSTOM,,node|nodejs
+express,Express.js,Backend,CUSTOM,,expressjs|express
+spring-boot,Spring Boot,Backend,CUSTOM,,springboot|spring
+spring-security,Spring Security,Backend,CUSTOM,,spring auth
+jpa-hibernate,JPA and Hibernate,Backend,CUSTOM,,jpa|hibernate|orm
+django,Django,Backend,CUSTOM,,django rest framework|drf
+flask,Flask,Backend,CUSTOM,,flask api
+fastapi,FastAPI,Backend,CUSTOM,,fast api
+rest-api,REST API design,Backend,CUSTOM,,rest|restful|rest apis|api design
+graphql,GraphQL,Backend,CUSTOM,,gql
+sql,SQL,Databases,CUSTOM,,structured query language|sql queries
+mysql,MySQL,Databases,CUSTOM,,my sql
+postgresql,PostgreSQL,Databases,CUSTOM,,postgres|psql
+mongodb,MongoDB,Databases,CUSTOM,,mongo|nosql
+db-design,Database design and normalisation,Databases,CUSTOM,,dbms|database design|normalization|er diagram
+transactions,Database transactions,Databases,CUSTOM,,acid|transaction management
+git,Git,Tools and DevOps,CUSTOM,,github|version control
+docker,Docker,Tools and DevOps,CUSTOM,,containers|docker compose
+ci-cd,CI/CD pipelines,Tools and DevOps,CUSTOM,,cicd|github actions|continuous integration
+linux-shell,Linux shell scripting,Tools and DevOps,CUSTOM,,bash|shell scripting|linux
+data-structures,Data structures,CS fundamentals,CUSTOM,,dsa|ds
+algorithms,Algorithms,CS fundamentals,CUSTOM,,algo|daa
+oop,Object-oriented programming,CS fundamentals,CUSTOM,,oops|object oriented programming
+recursion,Recursion,CS fundamentals,CUSTOM,,recursive algorithms
+concurrency,Concurrency and multithreading,CS fundamentals,CUSTOM,,multithreading|threads|async programming
+networking,Computer networking,CS fundamentals,CUSTOM,,computer networks|cn|tcp/ip
+unit-testing,Unit testing,Testing,CUSTOM,,testing|tdd
+junit,JUnit,Testing,CUSTOM,,junit5
+pytest,pytest,Testing,CUSTOM,,py.test
+jest,Jest,Testing,CUSTOM,,jest testing
+pandas,pandas,Data and ML,CUSTOM,,dataframes
+numpy,NumPy,Data and ML,CUSTOM,,numerical python
+scikit-learn,scikit-learn,Data and ML,CUSTOM,,sklearn|scikit learn
+machine-learning,Machine learning,Data and ML,CUSTOM,,ml
+android,Android development,Mobile,CUSTOM,,android studio|android app development

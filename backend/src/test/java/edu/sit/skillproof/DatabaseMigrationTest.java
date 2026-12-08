@@ -24,7 +24,16 @@ class DatabaseMigrationTest extends MySqlContainerTest {
         List<String> tables = jdbc.queryForList(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()", String.class);
 
-        assertThat(tables).containsAll(PRD_TABLES).contains("answer_marks", "jobs");
+        assertThat(tables).containsAll(PRD_TABLES).contains("answer_marks", "jobs")
+                .contains("github_connections", "repo_files", "documents");
+    }
+
+    @Test
+    void everySkillHasAliasesForNormalisation() {
+        Integer missing = jdbc.queryForObject("SELECT COUNT(*) FROM skills WHERE aliases IS NULL OR aliases = ''",
+                Integer.class);
+
+        assertThat(missing).isZero();
     }
 
     @Test

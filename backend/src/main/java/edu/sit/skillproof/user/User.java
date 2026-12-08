@@ -13,7 +13,7 @@ import java.util.UUID;
 public class User extends BaseEntity {
 
     /** Stable pseudonymous ID: the only user identifier written to the audit log or sent to the LLM. */
-    @Column(name = "pseudo_id", nullable = false, updatable = false, length = 36)
+    @Column(name = "pseudo_id", nullable = false, updatable = false, length = 36, columnDefinition = "CHAR(36)")
     private String pseudoId;
 
     @Column(nullable = false, length = 254)

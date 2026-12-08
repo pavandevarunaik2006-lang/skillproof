@@ -16,7 +16,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @TestPropertySource(properties = {
         "skillproof.jwt.secret=test-secret-that-is-at-least-32-characters-long",
         "skillproof.admin.email=admin@skillproof.test",
-        "skillproof.admin.password=admin-password-123"
+        "skillproof.admin.password=admin-password-123",
+        "skillproof.intake.crypto.token-key=dGVzdC1rZXktdGVzdC1rZXktdGVzdC1rZXktMTIzNDU=",
+        "skillproof.intake.ai-service.token=test-ai-service-token-123"
 })
 public abstract class MySqlContainerTest {
 

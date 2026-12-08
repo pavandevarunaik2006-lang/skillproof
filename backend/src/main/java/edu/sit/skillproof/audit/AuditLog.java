@@ -25,7 +25,7 @@ public class AuditLog {
     private Long id;
 
     /** Pseudonymous ID of who did it (D9); null for system actions. */
-    @Column(name = "actor_id", length = 36)
+    @Column(name = "actor_id", length = 36, columnDefinition = "CHAR(36)")
     private String actorId;
 
     @Column(nullable = false, length = 64)

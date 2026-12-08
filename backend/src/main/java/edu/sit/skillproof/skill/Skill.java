@@ -25,6 +25,10 @@ public class Skill extends BaseEntity {
     @Column(nullable = false, length = 64)
     private String category;
 
+    /** Alternative names, '|'-separated (V4 migration), used by claim normalisation (FR-CC-1). */
+    @Column(length = 500)
+    private String aliases;
+
     protected Skill() {
         // for JPA
     }
@@ -47,5 +51,12 @@ public class Skill extends BaseEntity {
 
     public String getCategory() {
         return category;
+    }
+
+    public java.util.List<String> aliasList() {
+        if (aliases == null || aliases.isBlank()) {
+            return java.util.List.of();
+        }
+        return java.util.Arrays.stream(aliases.split("\\|")).map(String::strip).filter(a -> !a.isEmpty()).toList();
     }
 }

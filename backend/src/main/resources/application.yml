@@ -19,6 +19,10 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB     # FR-EV-3; also checked in DocumentService
+      max-request-size: 11MB
   mvc:
     problemdetails:
       enabled: true
@@ -55,3 +59,21 @@ skillproof:
     scope: "github-read,code-analysis,viva-answers,llm-grading"
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  intake:
+    github:
+      client-id: ${GITHUB_APP_CLIENT_ID:}
+      client-secret: ${GITHUB_APP_CLIENT_SECRET:}
+      app-slug: ${GITHUB_APP_SLUG:}
+      api-url: ${GITHUB_API_URL:https://api.github.com}
+      web-url: ${GITHUB_WEB_URL:https://github.com}
+    ai-service:
+      url: ${AI_SERVICE_URL:http://localhost:8000}
+      token: ${AI_SERVICE_TOKEN:}
+      timeout: 10m
+    crypto:
+      token-key: ${TOKEN_ENCRYPTION_KEY:}
+    limits:
+      max-repo-mb: 50        # FR-EV-2
+      max-upload-mb: 10      # FR-EV-3
+      max-pdf-pages: 100
+      max-selected-repos: 10
