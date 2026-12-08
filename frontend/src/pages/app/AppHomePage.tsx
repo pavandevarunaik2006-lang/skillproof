@@ -1,55 +1,63 @@
-import { Navigate } from "react-router";
-import { SiteHeader } from "../../components/SiteHeader";
+import { AppLayout } from "../../components/AppLayout";
 import { Badge, Button, ButtonLink, Card } from "../../design";
 import { useAuth } from "../../lib/auth";
 
-/** Signed-in home. Claims, evidence and vivas arrive in M1–M3; M0 shows account and consent state. */
+/** Signed-in home: account and consent state, and the next step for a student. */
 export default function AppHomePage() {
-  const { me, loading, signOut } = useAuth();
-  if (loading) return <p className="p-8 text-muted">Loading…</p>;
-  if (!me) return <Navigate to="/signin" replace />;
+  const { me, signOut } = useAuth();
+  return (
+    <AppLayout title={me ? `Hello, ${me.user.name}` : "Hello"}>
+      {me && <HomeContent />}
+      <Button variant="secondary" onClick={signOut}>Sign out</Button>
+    </AppLayout>
+  );
+}
 
+function HomeContent() {
+  const { me } = useAuth();
+  if (!me) return null;
   const isStudent = me.user.role === "STUDENT";
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="mx-auto max-w-4xl px-5 py-12">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Hello, {me.user.name}</h1>
-            <p className="mt-1 text-muted">
-              Signed in as {me.user.email} <Badge className="ml-2">{me.user.role.toLowerCase()}</Badge>
-            </p>
-          </div>
-          <Button variant="secondary" onClick={signOut}>Sign out</Button>
-        </div>
+      <p className="text-muted">
+        Signed in as {me.user.email} <Badge className="ml-2">{me.user.role.toLowerCase()}</Badge>
+      </p>
 
-        {isStudent && (
-          <Card className="mt-8">
-            <h2 className="text-lg font-bold">Consent</h2>
-            {me.consentGranted ? (
-              <p className="mt-2 text-muted">
-                You have given consent (version {me.consentVersion}). You can connect GitHub once that arrives in the
-                next milestone.
-              </p>
-            ) : (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-muted">SkillProof will not read any code until you give consent.</p>
-                <ButtonLink to="/consent">Review consent</ButtonLink>
-              </div>
-            )}
-          </Card>
-        )}
-
-        <Card className="mt-6">
-          <h2 className="text-lg font-bold">Coming next</h2>
-          <p className="mt-2 text-muted">
-            {isStudent
-              ? "Claims, GitHub evidence, CodeViva and your EvidenceCards appear here as each milestone lands."
-              : "The faculty review queue and double-marking appear here in milestone M3."}
-          </p>
+      {isStudent && (
+        <Card>
+          <h2 className="text-lg font-bold">Consent</h2>
+          {me.consentGranted ? (
+            <p className="mt-2 text-muted">You have given consent (version {me.consentVersion}).</p>
+          ) : (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-muted">SkillProof will not read any code until you give consent.</p>
+              <ButtonLink to="/consent">Review consent</ButtonLink>
+            </div>
+          )}
         </Card>
-      </main>
+      )}
+
+      {isStudent && me.consentGranted && (
+        <Card>
+          <h2 className="text-lg font-bold">Next steps</h2>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
+            <li>Connect GitHub and choose repositories, or upload certificates and reports.</li>
+            <li>Claim the skills you want verified.</li>
+            <li>Run ClaimCheck on each claim to see the evidence found.</li>
+          </ol>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink to="/app/evidence">Add evidence</ButtonLink>
+            <ButtonLink to="/app/claims" variant="secondary">Claim skills</ButtonLink>
+          </div>
+        </Card>
+      )}
+
+      {!isStudent && (
+        <Card>
+          <h2 className="text-lg font-bold">Coming next</h2>
+          <p className="mt-2 text-muted">The faculty review queue and double-marking arrive in milestone M3.</p>
+        </Card>
+      )}
     </>
   );
 }

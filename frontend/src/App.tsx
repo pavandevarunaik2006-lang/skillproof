@@ -10,6 +10,10 @@ const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
 const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));
 const ConsentPage = lazy(() => import("./pages/auth/ConsentPage"));
 const AppHomePage = lazy(() => import("./pages/app/AppHomePage"));
+const EvidencePage = lazy(() => import("./pages/app/EvidencePage"));
+const GitHubCallbackPage = lazy(() => import("./pages/app/GitHubCallbackPage"));
+const ClaimsPage = lazy(() => import("./pages/app/ClaimsPage"));
+const ClaimDetailPage = lazy(() => import("./pages/app/ClaimDetailPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
@@ -32,6 +36,10 @@ export default function App() {
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/consent" element={<ConsentPage />} />
             <Route path="/app" element={<AppHomePage />} />
+            <Route path="/app/evidence" element={<EvidencePage />} />
+            <Route path="/app/github/callback" element={<GitHubCallbackPage />} />
+            <Route path="/app/claims" element={<ClaimsPage />} />
+            <Route path="/app/claims/:id" element={<ClaimDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
