@@ -33,6 +33,17 @@ docker compose up --build
 - The seeded admin account comes from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 - No LLM key is needed: `LLM_PROVIDER=fake` uses a deterministic fake grader.
 
+### Connecting GitHub (optional)
+
+Evidence from GitHub needs a GitHub App that you create once (Settings → Developer settings → GitHub Apps → New):
+
+- **Callback URL**: `http://localhost:3000/app/github/callback`, and tick **Request user authorization (OAuth) during installation**.
+- **Permissions**: Repository → Contents: read-only, Metadata: read-only. Optionally Account → Email addresses: read-only (better authorship matching). Nothing else.
+- Webhook: off.
+- Put the App's **slug** (from its public URL), **Client ID** and a new **client secret** into `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET` in `.env`.
+
+Without these, everything else works and the Evidence page explains that GitHub is not set up. PDF uploads work either way.
+
 Developer commands (tests, running services one at a time) are in [CLAUDE.md](CLAUDE.md).
 
 ## Architecture
@@ -52,8 +63,8 @@ The browser talks only to the backend. The backend owns the database and compute
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | M0 Skeleton | Monorepo, Compose, schema, auth + roles, consent, design system, landing page | Done |
-| M1 Evidence and ClaimCheck | GitHub App, cloning, authorship, analyzers, evidence list | Next |
-| M2 CodeViva | Questions, timed answers, grading, modify tasks | |
+| M1 Evidence and ClaimCheck | GitHub App, cloning, authorship, analyzers, evidence list | Done |
+| M2 CodeViva | Questions, timed answers, grading, modify tasks | Next |
 | M3 EvidenceCard and review | Scoring, faculty queue, appeals, deletion, end-to-end test | |
 | M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | |
 | M5 Evaluation | Agreement and calibration scripts, hardening | |

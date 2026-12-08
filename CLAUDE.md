@@ -57,6 +57,9 @@ On Linux/macOS use `.venv/bin/` instead of `.venv/Scripts/`.
 - **Database**: Flyway owns the schema. Never edit an applied migration; add `V<n+1>__*.sql`. Hibernate runs with `ddl-auto: validate`.
 - **Errors**: backend returns RFC 9457 problem details; throw `ApiExceptionHandler.ApiException` with a short problem type.
 - **Security**: every new controller declares its roles (`@PreAuthorize` or the rules in `SecurityConfig`). Endpoints that touch GitHub or evidence call `ConsentService.requireActiveConsent` first.
+- **Long work** (cloning, ClaimCheck) runs as a `Job`: `JobService.submit` starts it after the transaction commits; the UI polls `GET /jobs/{id}`.
+- **Evidence levels** come only from analyzer rules (`ai-service/app/analyzers/`); each rule has an ID and a table-driven test. Documents never give more than level 1 (D31).
+- **Hibernate `validate`**: map `CHAR(n)` columns with `columnDefinition = "CHAR(n)"`.
 - **Frontend design**: tokens only from `src/design/tokens.css` (CSS variables exposed to Tailwind via `@theme` in `index.css`) and `src/design/motion.ts`. No hard-coded colours, durations or easings in components. Show new components on `/design`.
 - **Two layers**: the public site can be fully 3D and animated; app screens are calm. **Viva and review screens contain no 3D and no distracting motion.**
 - **3D quality bars**: lazy-load scenes after first paint behind a poster; DPR ≤ 2; instanced meshes; stop rendering off-screen or in hidden tabs; `PerformanceMonitor` steps quality down; respect `prefers-reduced-motion`; a text equivalent for every scene; full content without WebGL. Credit every asset in `docs/ASSETS.md`.

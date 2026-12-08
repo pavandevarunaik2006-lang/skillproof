@@ -22,13 +22,22 @@ The React app calls only this API.
 | POST | `/consents` | Student | Record consent (version, scope) | FR-AC-2, NFR-1 | M0 |
 | DELETE | `/consents` | Student | Revoke consent | NFR-1 | M0 |
 | GET | `/skills` | Any signed-in | Seeded skill list | FR-CC-1 | M0 |
-| GET | `/github/oauth/start`, `/github/oauth/callback` | Student | GitHub App sign-in (read-only) | FR-EV-1, D3 | M1 |
-| GET / POST | `/repos` | Student | List GitHub repos; select repos to ingest | FR-EV-1, FR-EV-2 | M1 |
-| POST | `/uploads` | Student | Certificate or report PDF | FR-EV-3 | M1 |
-| GET / POST | `/claims` | Student | List and create claims | FR-CC-1 | M1 |
-| POST | `/claims/{id}/analyze` | Student | Start a ClaimCheck job; returns job ID | FR-CC-2 | M1 |
-| GET | `/jobs/{id}` | Student | Job status | D12 | M1 |
-| GET | `/claims/{id}/evidence` | Student, Faculty | Evidence list | FR-CC-3 | M1 |
+| GET | `/github/status` | Student | Whether the GitHub App is configured and connected, and the login | FR-EV-1 | M1 |
+| GET | `/github/oauth/start` | Student | Install and authorise URLs with a signed `state` | FR-EV-1, D3, D29 | M1 |
+| POST | `/github/oauth/callback` | Student | Body `{code, state}`; exchanges the code for an encrypted user token | FR-EV-1, D29 | M1 |
+| DELETE | `/github/connection` | Student | Forget the GitHub token | NFR-1 | M1 |
+| GET | `/repos` | Student | Selected repositories with ingest status | FR-EV-2 | M1 |
+| GET | `/repos/available` | Student | Repositories the App can read, with size and whether already selected | FR-EV-1, D29 | M1 |
+| POST | `/repos` | Student | Body `{fullName}`; select a repository (≤ 50 MB, ≤ 10 repos) and start an INGEST job | FR-EV-2, FR-EV-4 | M1 |
+| DELETE | `/repos/{id}` | Student | Remove a repository, its files, evidence and clone | NFR-1 | M1 |
+| GET | `/uploads` | Student | Uploaded documents | FR-EV-3 | M1 |
+| POST | `/uploads` | Student | Multipart `file` (PDF ≤ 10 MB) and `kind` (CERTIFICATE or REPORT); stores extracted text only | FR-EV-3, D28 | M1 |
+| DELETE | `/uploads/{id}` | Student | Delete a document and its evidence | NFR-1 | M1 |
+| POST | `/claims/normalize` | Student | Body `{text}`; up to three catalogue matches and whether the best is confident | FR-CC-1, D25 | M1 |
+| GET / POST | `/claims` | Student | List claims; create one with `{skillCode, level, rawText}` (one per skill) | FR-CC-1 | M1 |
+| POST | `/claims/{id}/analyze` | Student | Start a CLAIMCHECK job; returns `{claimId, jobId}` | FR-CC-2 | M1 |
+| GET | `/jobs/{id}` | Student | Job status (QUEUED, RUNNING, DONE, FAILED), result or error; own jobs only | D12 | M1 |
+| GET | `/claims/{id}/evidence` | Student (own), Faculty, Admin | Claim, explanation and evidence items with level, rule ID, file and lines, GitHub link at the analysed commit, and authorship share | FR-CC-3, FR-CC-4, FR-EV-4 | M1 |
 | POST | `/claims/{id}/viva` | Student | Start a viva session (ASSESSED or PRACTICE) | FR-CV-1, FR-CV-5 | M2 |
 | POST | `/viva/{sessionId}/answers` | Student | Submit an answer | FR-CV-2 | M2 |
 | POST | `/viva/{sessionId}/modify` | Student | Submit a patch for the modify task | FR-CV-4 | M2 |
@@ -52,14 +61,15 @@ Reachable only on the internal Docker network. Every request carries `X-Service-
 | Method | Path | Purpose | Requirement | Status |
 | --- | --- | --- | --- | --- |
 | GET | `/health` | Liveness, LLM client name, prompt versions | NFR-12 | M0 |
-| POST | `/ai/v1/ingest` | Clone repo at a SHA, compute authorship per file | FR-EV-2, FR-EV-4 | M1 |
-| POST | `/ai/v1/claimcheck` | Run analyzers for a skill; return evidence items | FR-CC-2 | M1 |
-| POST | `/ai/v1/normalize-claim` | Map free text to a skill ID | FR-CC-1 | M1 |
+| POST | `/ai/v1/ingest` | Clone a repo (single branch), check size, compute authorship per file with `git blame` | FR-EV-2, FR-EV-4 | M1 |
+| DELETE | `/ai/v1/workspaces/{key}` | Delete a clone | NFR-1 | M1 |
+| POST | `/ai/v1/claimcheck` | Run rule-based analyzers for a skill over clones and document text; return evidence items (strongest first) | FR-CC-2 | M1 |
+| POST | `/ai/v1/normalize-claim` | Map free text to up to three skills (D25) | FR-CC-1 | M1 |
 | POST | `/ai/v1/viva/questions` | Generate questions from snippets | FR-CV-1 | M2 |
 | POST | `/ai/v1/viva/grade` | Grade one answer; schema-validated JSON | FR-CV-3 | M2 |
 | POST | `/ai/v1/modify/task` | Generate a change request + hidden tests; verify the reference patch | FR-CV-4 | M2 |
 | POST | `/ai/v1/modify/run` | Apply a student patch and run tests in the sandbox | FR-CV-4, NFR-5 | M2 |
-| POST | `/ai/v1/explain` | Rephrase stored facts into a short explanation | FR-CC-4 | M1 |
+| POST | `/ai/v1/explain` | Rephrase stored facts into a short explanation; falls back to a template if the LLM mentions anything not in the facts | FR-CC-4 | M1 |
 
 Long-running calls return `202` with a job ID. Responses that used the LLM include an `llm_calls` array (purpose, model, prompt hash, tokens, latency, schema validity); the backend stores it (D7).
 
