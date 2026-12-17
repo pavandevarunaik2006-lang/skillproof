@@ -9,6 +9,8 @@ Every font, image, model and sound used by SkillProof, with its licence. Add a r
 | Skill constellation hero | Landing page | Procedural geometry written for this project (`frontend/src/three/`) | Project's own |
 | Hero poster | Landing page, shown before and instead of WebGL | CSS gradients and inline SVG written for this project | Project's own |
 
+| Cytoscape.js 3 (library) | SkillGraph drawing (`/app/skills`) | [npm `cytoscape`](https://js.cytoscape.org/) | MIT |
+
 No downloaded 3D models, stock images or third-party logos are used.
 
 ## Software inside the sandbox runner images

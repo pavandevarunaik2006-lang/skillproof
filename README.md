@@ -67,7 +67,7 @@ The browser talks only to the backend. The backend owns the database and compute
 | M1 Evidence and ClaimCheck | GitHub App, cloning, authorship, analyzers, evidence list | Done |
 | M2 CodeViva | Questions, timed answers, grading, modify tasks | Done |
 | M3 EvidenceCard and review | Scoring, faculty queue, appeals, deletion, end-to-end test | Done |
-| M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | Next |
+| M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | In progress (Open Badges 3.0 export to do) |
 | M5 Evaluation | Agreement and calibration scripts, hardening | |
 
 ## Documents
