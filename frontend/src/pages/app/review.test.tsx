@@ -88,6 +88,8 @@ describe("studentLink", () => {
     [{ kind: "MODIFY_TASK", score: 1, sourceId: 60 }, "/app/viva/30#modify-result"],
     [{ kind: "VIVA_ANSWER", score: 0.67, sourceId: 999 }, undefined],
     [{ kind: "CODE", score: 1, sourceId: null }, undefined],
+    // The API leaves null fields out: no code found means no sourceId at all.
+    [{ kind: "CODE", score: 0 }, undefined],
   ] as const)("%o -> %s", (observation, href) => {
     expect(studentLink(card, observation)).toBe(href);
   });
@@ -134,6 +136,13 @@ describe("EvidenceCard on the claim page (FR-EC-2, FR-EC-4)", () => {
     // "never means the claim is false" is the one allowed use, in the limits text
     const text = document.body.textContent!.toLowerCase().replace("never means the claim is false", "");
     for (const word of FORBIDDEN) expect(text).not.toContain(word);
+  });
+
+  it("says no code was found, instead of a broken link, when an observation has no source", async () => {
+    openClaim({ ...card, observations: [{ kind: "CODE", score: 0 }] });
+
+    expect(await screen.findByText("No code found yet")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Evidence #/ })).toBeNull();
   });
 
   it("sends a request for review only with a reason of 20 characters or more", async () => {

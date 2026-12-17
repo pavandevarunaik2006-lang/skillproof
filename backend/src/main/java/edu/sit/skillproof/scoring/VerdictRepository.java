@@ -9,6 +9,8 @@ public interface VerdictRepository extends JpaRepository<Verdict, Long> {
 
     Optional<Verdict> findFirstByClaimIdOrderByComputedAtDescIdDesc(long claimId);
 
+    List<Verdict> findByClaimIdOrderByComputedAtDescIdDesc(long claimId);
+
     /** FR-FR-1: the latest verdict of each claim that needs review, oldest first. */
     @Query("""
             select v from Verdict v

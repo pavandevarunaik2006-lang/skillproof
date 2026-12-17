@@ -64,7 +64,7 @@ class VivaServiceTest {
     static final long USER = 7;
     static final long CLAIM = 5;
     static final String PSEUDO = "11111111-2222-3333-4444-555555555555";
-    static final VivaProperties SETTINGS = new VivaProperties(180, 5, 3, 5, 3);
+    static final VivaProperties SETTINGS = new VivaProperties(180, 5, 3, 5, 3, 3, 100);
 
     /** A clock the test can move forward. */
     static final class MovableClock extends Clock {

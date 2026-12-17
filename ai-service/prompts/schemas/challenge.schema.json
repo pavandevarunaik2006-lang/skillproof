@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillproof.local/schemas/challenge.schema.json",
+  "title": "Practice challenge",
+  "description": "Output of one TaskBridge challenge call (FR-TB-2, D50). Kept only if its tests fail on the starter and pass on the solution in the sandbox (app/taskbridge/challenges.py).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "statement", "file_name", "starter", "test_file", "solution"],
+  "properties": {
+    "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+    "statement": { "type": "string", "minLength": 20, "maxLength": 3000 },
+    "file_name": { "type": "string", "minLength": 3, "maxLength": 100 },
+    "starter": { "type": "string", "minLength": 1, "maxLength": 50000 },
+    "test_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "content"],
+      "properties": {
+        "name": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 50000 }
+      }
+    },
+    "solution": { "type": "string", "minLength": 1, "maxLength": 50000 }
+  }
+}

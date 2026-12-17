@@ -35,6 +35,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -59,6 +60,7 @@ class VerdictServiceTest {
     ReviewRepository reviews = mock(ReviewRepository.class);
     AppealRepository appeals = mock(AppealRepository.class);
     AuditService audit = mock(AuditService.class);
+    ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
 
     VerdictService service;
     Claim claim;
@@ -68,7 +70,7 @@ class VerdictServiceTest {
     void setUp() {
         service = new VerdictService(claims, evidence, sessions, questions, answers, tasks, verdicts, reviews,
                 appeals, audit, new ObjectMapper(), new TransactionTemplate(mock(PlatformTransactionManager.class)),
-                EvidenceScorerTest.RULES, Clock.fixed(NOW, ZoneOffset.UTC));
+                EvidenceScorerTest.RULES, Clock.fixed(NOW, ZoneOffset.UTC), events);
         claim = entity(Claim.class, 7, "userId", 1L, "claimedLevel", Claim.Level.INTERMEDIATE, "analyzedAt", NOW,
                 "status", Claim.Status.PENDING);
         when(claims.findById(7L)).thenReturn(Optional.of(claim));
@@ -251,6 +253,17 @@ class VerdictServiceTest {
     private VivaAnswer flagged(Integer facultyScore) {
         return entity(VivaAnswer.class, 80 + nextAnswer++, "gradeStatus", VivaAnswer.GradeStatus.FLAGGED,
                 "facultyScore", facultyScore);
+    }
+
+    @Test
+    void aLiveProofSessionNeverChangesTheClaimVerdict() {
+        when(sessions.findById(31L)).thenReturn(Optional.of(entity(VivaSession.class, 31, "claimId", 7L,
+                "mode", VivaSession.Mode.LIVEPROOF, "status", VivaSession.Status.FINISHED)));
+
+        assertThat(service.recomputeForSession(31)).isEmpty();
+
+        verify(events).publishEvent(new VerdictService.LiveProofSessionChanged(31));
+        verify(verdicts, never()).save(any());
     }
 
     private int nextAnswer;

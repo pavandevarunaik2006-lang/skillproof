@@ -1,7 +1,5 @@
-import { AnimatePresence, motion } from "motion/react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
-import { calmTransition } from "./design/motion";
 import LandingPage from "./pages/landing/LandingPage";
 
 // The landing page is in the main bundle (first paint); everything else loads on demand.
@@ -19,22 +17,23 @@ const ReviewQueuePage = lazy(() => import("./pages/app/ReviewQueuePage"));
 const ReviewDetailPage = lazy(() => import("./pages/app/ReviewDetailPage"));
 const MarkingPage = lazy(() => import("./pages/app/MarkingPage"));
 const YourDataPage = lazy(() => import("./pages/app/YourDataPage"));
+const SkillGraphPage = lazy(() => import("./pages/app/SkillGraphPage"));
+const TaskBridgePage = lazy(() => import("./pages/app/TaskBridgePage"));
+const SkillChallengesPage = lazy(() => import("./pages/app/ChallengesPage").then((m) => ({ default: m.SkillChallengesPage })));
+const ChallengePage = lazy(() => import("./pages/app/ChallengesPage").then((m) => ({ default: m.ChallengePage })));
+const BadgesPage = lazy(() => import("./pages/app/BadgesPage"));
+const PublicBadgePage = lazy(() => import("./pages/PublicBadgePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
-  const location = useLocation();
+  const { pathname, hash } = useLocation();
+  // New page, new scroll position; in-page anchors (#answer-2) keep theirs. No page transitions.
+  useEffect(() => {
+    if (!hash) window.scrollTo({ top: 0 });
+  }, [pathname, hash]);
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={calmTransition}
-        onAnimationStart={() => window.scrollTo({ top: 0 })}
-      >
         <Suspense fallback={<div className="min-h-dvh" />}>
-          <Routes location={location}>
+          <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/design" element={<DesignGuidePage />} />
             <Route path="/signin" element={<SignInPage />} />
@@ -50,10 +49,14 @@ export default function App() {
             <Route path="/app/review/:id" element={<ReviewDetailPage />} />
             <Route path="/app/marking" element={<MarkingPage />} />
             <Route path="/app/data" element={<YourDataPage />} />
+            <Route path="/app/skills" element={<SkillGraphPage />} />
+            <Route path="/app/taskbridge" element={<TaskBridgePage />} />
+            <Route path="/app/taskbridge/skills/:code" element={<SkillChallengesPage />} />
+            <Route path="/app/taskbridge/challenges/:id" element={<ChallengePage />} />
+            <Route path="/app/badges" element={<BadgesPage />} />
+            <Route path="/badge/:slug" element={<PublicBadgePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </motion.div>
-    </AnimatePresence>
   );
 }

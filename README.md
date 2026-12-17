@@ -51,7 +51,7 @@ Developer commands (tests, running services one at a time) are in [CLAUDE.md](CL
 
 | Part | Technology |
 | --- | --- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query; React Three Fiber, drei, postprocessing, Motion, GSAP, Lenis |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query, Cytoscape.js, Motion (toasts), Lucide icons; IBM Plex and Source Serif type |
 | Backend | Java 21, Spring Boot 3.5, Spring Security (JWT), Spring Data JPA, Flyway, MySQL 8 |
 | AI service | Python 3.11, FastAPI, Pydantic v2; LLM behind an `LLMClient` adapter |
 | Sandbox | Docker containers with no network, 1 CPU, 512 MB, 30 s |
@@ -67,7 +67,7 @@ The browser talks only to the backend. The backend owns the database and compute
 | M1 Evidence and ClaimCheck | GitHub App, cloning, authorship, analyzers, evidence list | Done |
 | M2 CodeViva | Questions, timed answers, grading, modify tasks | Done |
 | M3 EvidenceCard and review | Scoring, faculty queue, appeals, deletion, end-to-end test | Done |
-| M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | Next |
+| M4 P1 features | SkillGraph, TaskBridge, LiveProof, Open Badges 3.0 | In progress (Open Badges 3.0 export to do) |
 | M5 Evaluation | Agreement and calibration scripts, hardening | |
 
 ## Documents

@@ -56,8 +56,19 @@ The React app calls only this API.
 | GET | `/marking/stats` | Faculty, Admin | Marks by you, answers with one and with two marks | FR-FR-3 | M3 |
 | DELETE | `/me/data` | Student | Body `{confirm: "DELETE"}`; removes repository copies, modify-task folders and every student row; returns counts. 409 `jobs-running` while a job runs | FR-AC-3, D45 | M3 |
 | GET | `/admin/export` | Admin | Anonymised evaluation CSV | US-10 | M5 |
-| GET | `/badges/{slug}` | Public | Badge page data | FR-LP-1 | M4 |
-| POST | `/badges/{slug}/recheck` | Public | Request a re-check (student must accept) | FR-LP-2 | M4 |
+| GET | `/skills/graph` | Any signed-in | 50 skills (code, name, category) and PREREQUISITE / RELATED edges; for students each node also carries its claim and the state the EvidenceCard shows (SUPPORTED, WEAK, INSUFFICIENT, NOT_ASSESSED) | FR-SG-1, D49 | M4 |
+| GET | `/taskbridge/roles` | Any signed-in | The four role profiles with their practice language | FR-TB-1, D48 | M4 |
+| GET | `/taskbridge/roles/{code}/gap` | Student | Gap report: each required skill with its status (MET, BELOW_LEVEL, WEAK, NO_EVIDENCE, NOT_ASSESSED, NOT_CLAIMED), depth in the graph, the unmet skills it waits for, and its practice language and ready challenges | FR-TB-1 | M4 |
+| GET | `/taskbridge/skills/{code}/challenges?language=` | Student | Sandbox-checked challenges for a skill, whether one is being written, and whether more can be asked for (at most 3). 400 `no-challenges` for a skill or language without practice | FR-TB-2, D50, D53 | M4 |
+| POST | `/taskbridge/skills/{code}/challenges` | Student | Body `{language}`; starts a CHALLENGE_GENERATE job (202 `{challengeId, jobId}`); an already running one is returned. 409 `enough-challenges` | FR-TB-2, D50 | M4 |
+| GET | `/taskbridge/challenges/{id}` | Student | Statement, file name, starter code and your last 10 runs; never the tests or the reference | FR-TB-2 | M4 |
+| POST | `/taskbridge/challenges/{id}/attempts` | Student | Body `{content}` (whole file, ≤ 200,000 chars); runs the hidden tests (CHALLENGE_RUN job). 409 `attempt-running`. Practice only | FR-TB-2 | M4 |
+| GET / POST | `/badges` | Student | Your badges with their re-check requests; create one with `{claimId, holderName?}` for a claim whose latest card shows Supported (409 `not-supported`) | FR-LP-1, D54 | M4 |
+| DELETE | `/badges/{id}` | Student | Unpublish a badge and its re-check history | FR-LP-1, NFR-1 | M4 |
+| POST | `/recheck-requests/{id}/accept` | Student | Starts a LIVEPROOF viva (3 fresh questions × 100 s and a modify task); returns `{requestId, sessionId, jobId}` | FR-LP-2, D55 | M4 |
+| POST | `/recheck-requests/{id}/decline` | Student | Declines; the badge shows "last re-check declined" | FR-LP-2 | M4 |
+| GET | `/public/badges/{slug}` | Public | Badge page: skill, optional name, claimed level, status, dates, evidence summary (counts and scores, no code or file paths), rules version and re-check history | FR-LP-1, NFR-2 | M4 |
+| POST | `/public/badges/{slug}/recheck` | Public | Body `{email}`; 202. One open request per badge, 3 per badge per day, 5 per client per hour (429 `too-many-requests`) | FR-LP-2, D51 | M4 |
 
 Errors use RFC 9457 problem details (`application/problem+json`).
 
@@ -78,6 +89,8 @@ Reachable only on the internal Docker network. Every request carries `X-Service-
 | POST | `/ai/v1/viva/grade` | Grade one answer; schema and quote checked, retried once, else FLAGGED | FR-CV-3, F3 | M2 |
 | POST | `/ai/v1/modify/task` | Generate a change request, hidden tests and a reference; READY only if the tests fail on the original and pass on the reference in the sandbox | FR-CV-4 | M2 |
 | POST | `/ai/v1/modify/run` | Run the hidden tests on the student's file in the sandbox; returns pass or fail, a summary, the unified diff and the log reference | FR-CV-4, NFR-5 | M2 |
+| POST | `/ai/v1/challenges/generate` | Write a practice challenge (statement, starter, hidden tests, reference) from `challenge.v1`; READY only if the tests fail on the starter and pass on the reference in the sandbox, else REJECTED after two tries | FR-TB-2, D50 | M4 |
+| POST | `/ai/v1/challenges/run` | Run a challenge's hidden tests on the student's file; 503 when the sandbox is down | FR-TB-2 | M4 |
 | POST | `/ai/v1/explain` | Rephrase stored facts into a short explanation; falls back to a template if the LLM mentions anything not in the facts | FR-CC-4 | M1 |
 
 Long-running calls return `202` with a job ID. Responses that used the LLM include an `llm_calls` array (purpose, model, prompt hash, tokens, latency, schema validity); the backend stores it (D7).

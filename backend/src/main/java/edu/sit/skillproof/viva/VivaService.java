@@ -154,7 +154,23 @@ public class VivaService {
             }
         }
         llm.requireWithinDailyCap(actor);
-        List<Pick> picks = picks(claim.getId());
+        return createSession(userId, claim, mode, picks(claim.getId()), actor);
+    }
+
+    /**
+     * FR-LP-2: a LiveProof re-check the student accepted. Fresh questions only (no cache), fewer and
+     * shorter than an assessed viva, plus one modify task, preferably on a different file than before.
+     */
+    public StartResult startLiveProof(long userId, long claimId) {
+        consents.requireActiveConsent(userId);
+        Claim claim = claims.findByIdAndUserId(claimId, userId).orElseThrow(() -> claimNotFound(claimId));
+        String actor = pseudoId(userId);
+        llm.requireWithinDailyCap(actor);
+        return createSession(userId, claim, VivaSession.Mode.LIVEPROOF, freshFirst(claimId, userId, picks(claimId)), actor);
+    }
+
+    private StartResult createSession(long userId, Claim claim, VivaSession.Mode mode, List<Pick> picks, String actor) {
+        long claimId = claim.getId();
         if (picks.isEmpty()) {
             throw new ApiException(HttpStatus.CONFLICT, "no-eligible-code", "No code to ask about yet",
                     "A viva needs code you wrote that ClaimCheck matched at level 2 or 3. Add a repository and run "
@@ -172,6 +188,17 @@ public class VivaService {
                     () -> prepare(sessionId, picks));
             return new StartResult(sessionId, job.getId());
         });
+    }
+
+    /** Moves picks whose file already had a modify task in this claim's earlier vivas to the end. */
+    List<Pick> freshFirst(long claimId, long userId, List<Pick> picks) {
+        Set<String> used = new HashSet<>();
+        for (VivaSession earlier : sessions.findByClaimIdAndUserIdOrderByCreatedAtDesc(claimId, userId)) {
+            tasks.findBySessionId(earlier.getId()).ifPresent(t -> used.add(t.getFilePath()));
+        }
+        List<Pick> out = new ArrayList<>(picks.stream().filter(p -> !used.contains(p.filePath())).toList());
+        picks.stream().filter(p -> used.contains(p.filePath())).forEach(out::add);
+        return out;
     }
 
     /**
@@ -208,13 +235,18 @@ public class VivaService {
         Skill skill = skills.findById(claim.getSkillId()).orElseThrow();
         String actor = pseudoId(session.getUserId());
 
-        List<VivaQuestion> prepared = generatedQuestions(session, skill, picks, actor);
+        boolean recheck = session.getMode() == VivaSession.Mode.LIVEPROOF;
+        int limit = recheck ? settings.recheckQuestions() : settings.maxQuestions();
+        int seconds = recheck ? settings.recheckQuestionTimeLimitS() : settings.questionTimeLimitS();
+        int needed = Math.min(settings.minQuestions(), limit);
+        List<VivaQuestion> prepared = generatedQuestions(session, skill, picks, actor, limit, seconds,
+                recheck ? earlierQuestionTexts(session) : Set.of());
         boolean cached = false;
-        if (prepared.size() < settings.minQuestions()) {
+        if (prepared.size() < needed && !recheck) {
             prepared = cachedQuestions(session);
             cached = true;
         }
-        if (prepared.size() < settings.minQuestions()) {
+        if (prepared.size() < needed) {
             transactions.executeWithoutResult(status -> {
                 VivaSession current = sessions.findById(sessionId).orElseThrow();
                 current.failed("Questions could not be prepared for this code right now. Try again later.");
@@ -238,7 +270,8 @@ public class VivaService {
         return Map.of("sessionId", sessionId, "questions", toSave.size(), "fromCache", cached);
     }
 
-    private List<VivaQuestion> generatedQuestions(VivaSession session, Skill skill, List<Pick> picks, String actor) {
+    private List<VivaQuestion> generatedQuestions(VivaSession session, Skill skill, List<Pick> picks, String actor,
+                                                  int limit, int seconds, Set<String> excludedTexts) {
         AiDtos.QuestionsResponse response;
         try {
             response = ai.vivaQuestions(new AiDtos.QuestionsRequest(skill.getName(), session.getSeed(),
@@ -254,14 +287,24 @@ public class VivaService {
         List<VivaQuestion> out = new ArrayList<>();
         for (AiDtos.QuestionOut q : response.questions()) {
             AiDtos.SnippetOut snippet = snippetByEvidence.get(q.evidenceId());
-            if (snippet == null || out.size() >= settings.maxQuestions()) {
+            if (snippet == null || out.size() >= limit || excludedTexts.contains(q.text())) {
                 continue;
             }
             out.add(new VivaQuestion(session.getId(), out.size() + 1, q.evidenceId(), q.snippetHash(), q.filePath(),
-                    q.lineStart(), q.lineEnd(), snippet.code(), snippet.lineStart(), q.text(),
-                    settings.questionTimeLimitS(), false));
+                    q.lineStart(), q.lineEnd(), snippet.code(), snippet.lineStart(), q.text(), seconds, false));
         }
         return out;
+    }
+
+    /** FR-LP-2 "fresh questions": every question text this student has already seen for the claim. */
+    private Set<String> earlierQuestionTexts(VivaSession session) {
+        List<Long> earlier = sessions.findByClaimIdAndUserIdOrderByCreatedAtDesc(session.getClaimId(), session.getUserId())
+                .stream().map(VivaSession::getId).filter(id -> !id.equals(session.getId())).toList();
+        if (earlier.isEmpty()) {
+            return Set.of();
+        }
+        return questions.findBySessionIdInOrderByIdAsc(earlier).stream().map(VivaQuestion::getPromptText)
+                .collect(Collectors.toSet());
     }
 
     /** NFR-9: if new questions cannot be generated, reuse this student's earlier ones for the same claim. */

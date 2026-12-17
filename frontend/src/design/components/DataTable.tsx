@@ -6,26 +6,36 @@ export interface Column<Row> {
   header: string;
   render: (row: Row) => ReactNode;
   align?: "left" | "right";
+  /** Tailwind width class, such as "w-32". */
+  width?: string;
 }
 
 interface DataTableProps<Row> {
   caption: string;
+  /** Show the caption as a heading above the table; otherwise it is for screen readers only. */
+  showCaption?: boolean;
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row) => string | number;
-  empty?: string;
+  empty?: ReactNode;
+  /** Draw its own border; off when the table sits inside a Panel. */
+  framed?: boolean;
 }
 
-/** Plain, fast table for faculty screens: real <table> markup, a caption, no motion. */
-export function DataTable<Row>({ caption, columns, rows, rowKey, empty = "Nothing here yet." }: DataTableProps<Row>) {
+/** Dense, real <table> markup with a caption; numbers right-aligned in tabular figures. */
+export function DataTable<Row>({ caption, showCaption = false, columns, rows, rowKey, empty = "Nothing here yet.", framed = true }: DataTableProps<Row>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-glass-border bg-surface">
-      <table className="w-full border-collapse text-left text-sm">
-        <caption className="px-4 pt-4 pb-2 text-left font-display text-base font-medium text-text">{caption}</caption>
+    <div className={cx("overflow-x-auto", framed && "rounded-md border border-line bg-surface")}>
+      <table className="w-full border-collapse text-left text-base">
+        <caption className={showCaption ? "px-4 pt-3 pb-1 text-left text-md font-semibold" : "sr-only"}>{caption}</caption>
         <thead>
-          <tr className="border-b border-glass-border text-xs tracking-wide text-muted uppercase">
+          <tr className="border-b border-line">
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cx("px-4 py-3 font-medium", c.align === "right" && "text-right")}>
+              <th
+                key={c.key}
+                scope="col"
+                className={cx("h-9 px-4 text-sm font-medium whitespace-nowrap text-muted", c.align === "right" && "text-right", c.width)}
+              >
                 {c.header}
               </th>
             ))}
@@ -34,15 +44,15 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, empty = "Nothin
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-muted">
+              <td colSpan={columns.length} className="px-4 py-10 text-center text-muted">
                 {empty}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-glass-border/60 last:border-0 hover:bg-surface-2/50">
+              <tr key={rowKey(row)} className="border-b border-line last:border-0 hover:bg-surface-2/60">
                 {columns.map((c) => (
-                  <td key={c.key} className={cx("px-4 py-3 text-text", c.align === "right" && "text-right tabular-nums")}>
+                  <td key={c.key} className={cx("px-4 py-2.5 align-middle", c.align === "right" && "text-right tabular")}>
                     {c.render(row)}
                   </td>
                 ))}

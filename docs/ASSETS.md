@@ -4,12 +4,14 @@ Every font, image, model and sound used by SkillProof, with its licence. Add a r
 
 | Asset | Where used | Source | Licence |
 | --- | --- | --- | --- |
-| Space Grotesk (font) | Display headings | [@fontsource/space-grotesk](https://fontsource.org/fonts/space-grotesk), designed by Florian Karsten | SIL Open Font License 1.1 |
-| Inter (font) | Body text | [@fontsource-variable/inter](https://fontsource.org/fonts/inter), designed by Rasmus Andersson | SIL Open Font License 1.1 |
-| Skill constellation hero | Landing page | Procedural geometry written for this project (`frontend/src/three/`) | Project's own |
-| Hero poster | Landing page, shown before and instead of WebGL | CSS gradients and inline SVG written for this project | Project's own |
+| IBM Plex Sans (font) | Interface text | [@fontsource/ibm-plex-sans](https://fontsource.org/fonts/ibm-plex-sans), designed by Mike Abbink with Bold Monday for IBM | SIL Open Font License 1.1 |
+| IBM Plex Mono (font) | Code, paths and measurements | [@fontsource/ibm-plex-mono](https://fontsource.org/fonts/ibm-plex-mono) | SIL Open Font License 1.1 |
+| Source Serif 4 (font) | Record and page headings on the public site | [@fontsource-variable/source-serif-4](https://fontsource.org/fonts/source-serif-4), designed by Frank Grießhammer for Adobe | SIL Open Font License 1.1 |
+| Lucide icons (library) | Interface icons | [npm `lucide-react`](https://lucide.dev/) | ISC |
+| Logo mark (evidence ladder bars) | Header, footer | Inline SVG written for this project | Project's own |
+| Cytoscape.js 3 (library) | SkillGraph drawing (`/app/skills`) | [npm `cytoscape`](https://js.cytoscape.org/) | MIT |
 
-No downloaded 3D models, stock images or third-party logos are used.
+No 3D models, stock images or third-party logos are used.
 
 ## Software inside the sandbox runner images
 

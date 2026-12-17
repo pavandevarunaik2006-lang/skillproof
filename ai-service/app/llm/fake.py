@@ -9,6 +9,7 @@ import re
 from pathlib import PurePosixPath
 
 from app.llm.client import LLMCallRecord, LLMClient, LLMResult, Purpose
+from app.llm.fake_challenges import fake_challenge
 from app.prompts import Prompt
 
 
@@ -26,6 +27,8 @@ class FakeLLMClient(LLMClient):
             data = self._questions(variables)
         elif purpose is Purpose.MODIFY_TASK:
             data = fake_modify_task(variables["file_path"], variables["file_content"])
+        elif purpose is Purpose.CHALLENGE:
+            data = fake_challenge(_language_of(variables["runner_notes"]), variables["skill_code"], variables["seed"])
         elif purpose is Purpose.EXPLAIN:
             data = {"explanation": "Based only on the stored matches: " + variables["facts"]}
         else:
@@ -130,6 +133,15 @@ def fake_modify_task(file_path: str, content: str) -> dict:
             "solution": base[:cut] + method + base[cut:] if cut > 0 else base,
         }
     return {"instruction": "No task for this file type.", "test_file": {"name": "x", "content": ""}, "solution": ""}
+
+
+def _language_of(runner_notes: str) -> str:
+    """The fake client only sees the rendered variables; the runner notes name the language."""
+    if runner_notes.startswith("Java"):
+        return "java"
+    if runner_notes.startswith("Node"):
+        return "node"
+    return "python"
 
 
 def _approx_tokens(text: str) -> int:

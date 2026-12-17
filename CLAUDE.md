@@ -24,7 +24,7 @@ docs/            PRD, research, decisions, API, assets
 backend/         Spring Boot 3.5 (Java 21): auth, consent, audit, Flyway schema, scoring and review (M3)
 ai-service/      FastAPI: LLMClient adapter + FakeLLMClient, prompts/, grading checks, analyzers (M1)
 sandbox-runner/  FastAPI: the only service with the Docker socket; runs tests with no network (M2)
-frontend/        React 19 + Vite + TS + Tailwind v4; src/design (tokens, components), src/three (R3F scenes)
+frontend/        React 19 + Vite + TS + Tailwind v4; src/design (tokens, components); see docs/REDESIGN.md
 seed/            skills.csv (50 skills) and the generator for the V2 seed migration
 eval/            agreement and calibration scripts (M5)
 ```
@@ -62,8 +62,9 @@ On Linux/macOS use `.venv/bin/` instead of `.venv/Scripts/`.
 - **Evidence levels** come only from analyzer rules (`ai-service/app/analyzers/`); each rule has an ID and a table-driven test. Documents never give more than level 1 (D31).
 - **CodeViva**: questions keep their own snippet copy (D33); the LLM only writes questions and modify tasks and grades one answer. A modify task is used only after the sandbox shows its tests fail before and pass after (D35). Viva screens: no 3D, no animation, plain-text timer.
 - **Verdicts** come only from `scoring/EvidenceScorer` (pure, table-tested against SciPy) via `VerdictService.recompute`, called after any event that changes an input; thresholds live in `skillproof.scoring` with a `rules-version` that must change with them. Faculty decisions go in `reviews` beside the system verdict, never over it (D40–D42).
+- **TaskBridge and LiveProof (M4)**: challenges are practice only and never feed a verdict; a challenge is shown only after the sandbox checks its tests (D50). A LiveProof re-check is a LIVEPROOF viva scored by `VerdictService.scoreSession`; it never writes a verdict (D55). Badge pages show no code, paths or email (D54).
 - **Sandbox commands** live only in `sandbox-runner/app/runner.py` (D37); never let a caller choose what runs.
 - **Hibernate `validate`**: map `CHAR(n)` columns with `columnDefinition = "CHAR(n)"`.
 - **Frontend design**: tokens only from `src/design/tokens.css` (CSS variables exposed to Tailwind via `@theme` in `index.css`) and `src/design/motion.ts`. No hard-coded colours, durations or easings in components. Show new components on `/design`.
-- **Two layers**: the public site can be fully 3D and animated; app screens are calm. **Viva and review screens contain no 3D and no distracting motion.**
-- **3D quality bars**: lazy-load scenes after first paint behind a poster; DPR ≤ 2; instanced meshes; stop rendering off-screen or in hidden tabs; `PerformanceMonitor` steps quality down; respect `prefers-reduced-motion`; a text equivalent for every scene; full content without WebGL. Credit every asset in `docs/ASSETS.md`.
+- **One calm product (D57)**: no 3D, no scroll effects and no route transitions anywhere. Light theme by default with a matching dark theme. Plex Sans for the interface, Plex Mono for code and measurements, Source Serif for record headings. Status uses square tags; the evidence ladder and interval scale are the signature components. **Viva and review screens contain no distracting motion.**
+- **Public pages show the product, not decoration**: example data is labelled as sample data, and every figure names its source. Credit every asset in `docs/ASSETS.md`.

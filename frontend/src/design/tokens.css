@@ -1,87 +1,102 @@
 /*
- * SkillProof design tokens: the single source for colours, spacing, radius, shadows,
- * type scale and motion. Components use these through Tailwind utilities (via @theme
- * in index.css) or var(--sp-*). Never hard-code these values in components.
- * Motion values are mirrored for JavaScript in motion.ts; a test keeps them in sync.
+ * SkillProof design tokens: the single source for colour, type, spacing, radius, elevation and
+ * motion. Direction: "the evidence record" (docs/REDESIGN.md). Components use these through
+ * Tailwind utilities (via @theme in index.css) or var(--sp-*). Never hard-code these values.
+ * Motion values are mirrored for JavaScript in motion.ts; tokens.test.ts keeps them in sync and
+ * checks every text colour against every surface for WCAG AA.
  */
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* Surfaces: deep navy, layered */
-  --sp-bg: #070b1a;
-  --sp-bg-raised: #0c1229;
-  --sp-surface: #111933;
-  --sp-surface-2: #18223f;
-  --sp-glass: rgb(17 25 51 / 0.62);
-  --sp-glass-border: rgb(148 170 230 / 0.16);
-
-  /* Text (all pass WCAG AA on --sp-bg, --sp-surface and --sp-glass over --sp-bg) */
-  --sp-text: #e8ecf8;
-  --sp-text-muted: #a3adc8;
-  --sp-text-faint: #8591b0;
-
-  /* Accents */
-  --sp-cyan: #22d3ee;
-  --sp-violet: #8b5cf6;
-  --sp-accent-text: #67e8f9;
-  --sp-on-accent: #04101f;
-  --sp-focus: #67e8f9;
-
-  /* Verdicts: INSUFFICIENT is neutral slate, never red, because no evidence is not "false" */
-  --sp-supported: #34d399;
-  --sp-weak: #fbbf24;
-  --sp-insufficient: #94a3b8;
-  --sp-danger: #f87171;
-
-  --sp-shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 8px 40px -8px rgb(34 211 238 / 0.35);
-  --sp-shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 50px -20px rgb(0 0 0 / 0.6);
-}
-
 [data-theme="light"] {
   color-scheme: light;
 
-  --sp-bg: #f5f7fc;
-  --sp-bg-raised: #ffffff;
+  /* Surfaces */
+  --sp-canvas: #f5f6f8;
   --sp-surface: #ffffff;
-  --sp-surface-2: #eef1f9;
-  --sp-glass: rgb(255 255 255 / 0.72);
-  --sp-glass-border: rgb(30 41 80 / 0.12);
+  --sp-surface-2: #eff1f4;
+  --sp-line: #dce0e6;
+  --sp-line-strong: #c3c9d2;
 
-  --sp-text: #0b1024;
-  --sp-text-muted: #45506d;
-  --sp-text-faint: #5d6886;
+  /* Ink */
+  --sp-ink: #171b24;
+  --sp-ink-muted: #505968;
+  --sp-ink-faint: #5f6876;
 
-  --sp-cyan: #0e7490;
-  --sp-violet: #7c3aed;
-  --sp-accent-text: #0e7490;
+  /* Record blue: links, primary actions, focus */
+  --sp-accent: #2346c0;
+  --sp-accent-hover: #1b389e;
   --sp-on-accent: #ffffff;
-  --sp-focus: #0e7490;
+  --sp-accent-soft: #e8edfb;
+  --sp-focus: #2346c0;
 
-  --sp-supported: #047857;
-  --sp-weak: #a14a08;
-  --sp-insufficient: #475569;
-  --sp-danger: #b91c1c;
+  /* Highlighter: the lines and quotes the system relied on */
+  --sp-highlight: #ffe37a;
+  --sp-on-highlight: #171b24;
 
-  --sp-shadow-glow: 0 0 0 1px rgb(8 145 178 / 0.25), 0 8px 30px -10px rgb(8 145 178 / 0.35);
-  --sp-shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.25);
+  /* Verdicts: Insufficient is neutral grey, never red (no evidence is not "false") */
+  --sp-supported: #1b7a4b;
+  --sp-supported-soft: #e3f3ea;
+  --sp-weak: #8f5409;
+  --sp-weak-soft: #fbf0dc;
+  --sp-insufficient: #59626f;
+  --sp-insufficient-soft: #eceef1;
+  --sp-danger: #b42318;
+  --sp-danger-soft: #fbe9e7;
+
+  --sp-shadow-overlay: 0 1px 2px rgb(23 27 36 / 0.06), 0 12px 32px -8px rgb(23 27 36 / 0.18);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --sp-canvas: #0f1217;
+  --sp-surface: #161a21;
+  --sp-surface-2: #1d222b;
+  --sp-line: #29303b;
+  --sp-line-strong: #3a4250;
+
+  --sp-ink: #e7eaf0;
+  --sp-ink-muted: #a3acba;
+  --sp-ink-faint: #929bab;
+
+  --sp-accent: #8aa4ff;
+  --sp-accent-hover: #a9bdff;
+  --sp-on-accent: #0f1217;
+  --sp-accent-soft: #1c2541;
+  --sp-focus: #8aa4ff;
+
+  --sp-highlight: #5c4a12;
+  --sp-on-highlight: #fff3c4;
+
+  --sp-supported: #52c48c;
+  --sp-supported-soft: #14281f;
+  --sp-weak: #e0a548;
+  --sp-weak-soft: #2c2312;
+  --sp-insufficient: #a3acba;
+  --sp-insufficient-soft: #222831;
+  --sp-danger: #f0776e;
+  --sp-danger-soft: #2f1816;
+
+  --sp-shadow-overlay: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
 }
 
 :root {
-  /* Type: Space Grotesk for display, Inter for body. Scale ratio 1.25 (major third). */
-  --sp-font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --sp-font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --sp-font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  /* Type: Plex Sans for the interface, Plex Mono for code and measurements, Source Serif 4 for
+     documents read as records (landing headings, the public badge). */
+  --sp-font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --sp-font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --sp-font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
 
+  /* Scale: 1.2 (minor third) from 14 px, the app's body size */
   --sp-text-xs: 0.75rem;
-  --sp-text-sm: 0.875rem;
-  --sp-text-base: 1rem;
-  --sp-text-lg: 1.25rem;
-  --sp-text-xl: 1.5625rem;
-  --sp-text-2xl: 1.953rem;
-  --sp-text-3xl: 2.441rem;
-  --sp-text-4xl: clamp(2.441rem, 1.6rem + 3.6vw, 4.768rem);
+  --sp-text-sm: 0.8125rem;
+  --sp-text-base: 0.875rem;
+  --sp-text-md: 1rem;
+  --sp-text-lg: 1.2rem;
+  --sp-text-xl: 1.44rem;
+  --sp-text-2xl: 1.728rem;
+  --sp-text-3xl: 2.488rem;
+  --sp-text-display: clamp(2.25rem, 1.5rem + 3vw, 3.583rem);
 
   /* Spacing (4 px grid) */
   --sp-space-1: 0.25rem;
@@ -92,18 +107,20 @@
   --sp-space-8: 2rem;
   --sp-space-12: 3rem;
   --sp-space-16: 4rem;
-  --sp-space-24: 6rem;
 
-  /* Radius */
-  --sp-radius-sm: 0.5rem;
-  --sp-radius-md: 0.875rem;
-  --sp-radius-lg: 1.25rem;
-  --sp-radius-pill: 999px;
+  /* Shape: small radii; status tags are square-ish, not pills */
+  --sp-radius-xs: 3px;
+  --sp-radius-sm: 6px;
+  --sp-radius-md: 8px;
+
+  /* Layout */
+  --sp-sidebar: 15rem;
+  --sp-topbar: 3.25rem;
 
   /* Motion (mirrored in motion.ts) */
-  --sp-dur-fast: 150ms;
-  --sp-dur-base: 250ms;
-  --sp-dur-slow: 500ms;
-  --sp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sp-dur-fast: 120ms;
+  --sp-dur-base: 200ms;
+  --sp-dur-slow: 600ms;
+  --sp-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sp-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

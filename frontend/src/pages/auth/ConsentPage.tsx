@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { Button, useToast } from "../../design";
+import { Button, ChoiceRow, useToast } from "../../design";
 import { api, type ConsentStatus } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { AuthLayout, FormError } from "./AuthLayout";
@@ -32,9 +32,9 @@ export default function ConsentPage() {
   if (!loading && !me) return <Navigate to="/signin" replace />;
 
   return (
-    <AuthLayout title="Before we look at any of your code" intro={status.data && <>Consent version {status.data.version}</>}>
-      <div className="space-y-4 text-sm text-muted">
-        <p className="text-text">SkillProof needs your permission to:</p>
+    <AuthLayout wide title="Before we look at any of your code" intro={status.data && <>Consent version <span className="font-mono">{status.data.version}</span></>}>
+      <div className="space-y-4 text-base text-muted">
+        <p className="text-ink">SkillProof needs your permission to:</p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>read the GitHub repositories you choose, with read-only access;</li>
           <li>analyse that code for evidence of the skills you claim;</li>
@@ -47,10 +47,9 @@ export default function ConsentPage() {
           opt-in. You can withdraw consent or delete all your data at any time.
         </p>
       </div>
-      <label className="mt-6 flex items-start gap-3 text-sm text-text">
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-(--sp-cyan)" />
+      <ChoiceRow className="mt-6" type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)}>
         I have read this and agree to SkillProof using my data for these purposes.
-      </label>
+      </ChoiceRow>
       <div className="mt-4">
         <FormError message={grant.error ? grant.error.message : null} />
       </div>

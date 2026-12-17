@@ -28,25 +28,21 @@ export const problemStats = [
 export const chapters = [
   {
     id: "claim",
-    step: "01",
     title: "Claim",
     body: "A student declares a skill and a level, such as React at Intermediate, and connects the GitHub repositories they choose, with read-only access.",
   },
   {
     id: "evidence",
-    step: "02",
     title: "Evidence",
     body: "ClaimCheck's rule-based analyzers find code the student actually wrote that uses the skill, and rate each match from level 1 (mentioned) to level 3 (used non-trivially).",
   },
   {
     id: "explain",
-    step: "03",
     title: "Explain + Modify",
     body: "CodeViva asks 3–5 questions built from that exact code, then one small change request. Hidden tests check the change in a sandbox with no network.",
   },
   {
     id: "verdict",
-    step: "04",
     title: "Verdict",
     body: "EvidenceCard combines everything into Supported, Weak or Insufficient evidence, with a 90% interval. Uncertain cases go to faculty, and every verdict can be appealed.",
   },

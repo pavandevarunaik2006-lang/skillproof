@@ -3,19 +3,22 @@ import { ButtonLink } from "../design";
 import { useAuth } from "../lib/auth";
 import { ThemeToggle } from "./ThemeToggle";
 
-export function Logo() {
+/** The mark is the evidence ladder itself: rising steps, the last one reached. */
+export function LogoMark({ className = "size-6" }: { className?: string }) {
   return (
-    <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold text-text">
-      <svg aria-hidden="true" viewBox="0 0 32 32" className="size-7">
-        <defs>
-          <linearGradient id="sp-logo" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--sp-cyan)" />
-            <stop offset="1" stopColor="var(--sp-violet)" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="8" fill="var(--sp-surface-2)" />
-        <path d="M8 17l5 5 11-12" fill="none" stroke="url(#sp-logo)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className}>
+      <rect x="2" y="15" width="4" height="7" rx="1" fill="var(--sp-line-strong)" />
+      <rect x="8" y="10" width="4" height="12" rx="1" fill="var(--sp-line-strong)" />
+      <rect x="14" y="5" width="4" height="17" rx="1" fill="var(--sp-accent)" />
+      <rect x="20" y="2" width="2" height="20" rx="1" fill="var(--sp-accent)" opacity="0.45" />
+    </svg>
+  );
+}
+
+export function Logo({ to = "/" }: { to?: string }) {
+  return (
+    <Link to={to} className="flex items-center gap-2 text-md font-semibold tracking-tight text-ink">
+      <LogoMark />
       SkillProof
     </Link>
   );
@@ -24,28 +27,28 @@ export function Logo() {
 export function SiteHeader({ marketing = false }: { marketing?: boolean }) {
   const { me } = useAuth();
   return (
-    <header className="sticky top-0 z-40 border-b border-glass-border bg-[color-mix(in_srgb,var(--sp-bg)_72%,transparent)] backdrop-blur-xl">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-sm">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-5">
         <Logo />
         {marketing && (
-          <nav aria-label="Sections" className="hidden gap-5 text-sm text-muted md:flex">
-            <a className="hover:text-text" href="#how">How it works</a>
-            <a className="hover:text-text" href="#features">Features</a>
-            <a className="hover:text-text" href="#different">Why it's different</a>
-            <a className="hover:text-text" href="#privacy">Privacy</a>
+          <nav aria-label="Sections" className="hidden gap-6 text-base text-muted md:flex">
+            <a className="hover:text-ink" href="#how">How it works</a>
+            <a className="hover:text-ink" href="#features">Modules</a>
+            <a className="hover:text-ink" href="#different">Comparison</a>
+            <a className="hover:text-ink" href="#privacy">Privacy</a>
           </nav>
         )}
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           {me ? (
-            <ButtonLink to="/app" size="sm" variant="secondary">Open app</ButtonLink>
+            <ButtonLink to="/app" size="sm">Open app</ButtonLink>
           ) : (
             <>
               <ButtonLink to="/signin" size="sm" variant="ghost">Sign in</ButtonLink>
-              <ButtonLink to="/signup" size="sm">Get started</ButtonLink>
+              <ButtonLink to="/signup" size="sm">Create account</ButtonLink>
             </>
           )}
         </div>

@@ -30,7 +30,7 @@ export default function SignInPage() {
       title="Sign in"
       intro={
         <>
-          New here? <Link to="/signup" className="text-accent underline-offset-4 hover:underline">Create a student account</Link>.
+          New here? <Link to="/signup" className="sp-link">Create a student account</Link>.
         </>
       }
     >
