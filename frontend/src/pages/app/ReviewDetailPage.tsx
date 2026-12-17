@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
-import { AppLayout, Section, errorText } from "../../components/AppLayout";
+import { useParams } from "react-router";
+import { AppLayout, errorText } from "../../components/AppLayout";
 import { CodeSnippet } from "../../components/CodeSnippet";
 import { EvidenceCard } from "../../components/EvidenceCard";
 import { EvidenceTable } from "../../components/EvidenceTable";
-import { Badge, Button, verdictLabel } from "../../design";
+import { Badge, Button, ChoiceRow, Label, Loading, Notice, Panel, Select, Textarea, VerdictPill, verdictLabel } from "../../design";
 import { useEvidence } from "../../lib/intake";
 import {
   useReviewDetail,
@@ -35,16 +35,13 @@ export default function ReviewDetailPage() {
   return (
     <AppLayout
       staffOnly
+      width="wide"
       title={data ? `Review: ${data.card.skillName}` : "Review"}
-      intro={
-        <span className="flex flex-wrap items-center gap-3">
-          <Link to="/app/review" className="text-accent underline-offset-4 hover:underline">← Review queue</Link>
-          {data && <span className="font-mono text-xs">{data.studentRef}</span>}
-        </span>
-      }
+      crumbs={[{ label: "Review queue", to: "/app/review" }, { label: data ? `${data.studentRef}, ${data.card.skillName}` : "Review" }]}
+      intro={data && <span className="font-mono text-sm">{data.studentRef}</span>}
     >
       {detail.error && <FormError message={errorText(detail.error)} />}
-      {detail.isLoading && <p className="text-muted">Loading…</p>}
+      {detail.isLoading && <Loading />}
       {data && <ReviewBody detail={data} verdictId={verdictId} />}
     </AppLayout>
   );
@@ -60,45 +57,53 @@ function reviewLink(o: ObservationView): string | undefined {
 function ReviewBody({ detail, verdictId }: { detail: ReviewDetail; verdictId: number }) {
   const evidence = useEvidence(detail.card.claimId);
   return (
-    <>
-      {!detail.latest && (
-        <p role="note" className="rounded-md border border-line p-3 text-sm text-muted">
-          The inputs changed after this verdict was computed. Decisions can only be made on the latest verdict.
-        </p>
-      )}
-      {detail.openAppeal && (
-        <Section title="Student's request for review" description={`Sent ${new Date(detail.openAppeal.createdAt).toLocaleString()}`}>
-          <p className="whitespace-pre-line">{detail.openAppeal.reason}</p>
-        </Section>
-      )}
-      <Section title="EvidenceCard" description="As the student sees it, for the verdict under review.">
-        <EvidenceCard card={{ ...detail.card, verdict: detail.verdict }} linkFor={reviewLink} />
-      </Section>
-      {evidence.data && <EvidenceTable items={evidence.data.items} analysed />}
-      <Section title="Viva answers" description="The grader's score, the quote it relied on and its rationale. Score flagged answers here.">
-        {detail.answers.length === 0 ? (
-          <p className="text-muted">No assessed viva counted for this verdict.</p>
-        ) : (
-          <ol className="space-y-8">
-            {detail.answers.map((a) => <AnswerReview key={a.answerId} answer={a} verdictId={verdictId} />)}
-          </ol>
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="min-w-0 space-y-6">
+        {!detail.latest && (
+          <Notice tone="weak">
+            The inputs changed after this verdict was computed. Decisions can only be made on the latest verdict.
+          </Notice>
         )}
-      </Section>
-      {detail.modify && <ModifyReview task={detail.modify} />}
-      <Decision detail={detail} verdictId={verdictId} />
-    </>
+        {detail.openAppeal && (
+          <Panel title="Student's request for review" description={`Sent ${new Date(detail.openAppeal.createdAt).toLocaleString()}`}>
+            <p className="max-w-prose text-md whitespace-pre-line">{detail.openAppeal.reason}</p>
+          </Panel>
+        )}
+        <Panel title="EvidenceCard" description="As the student sees it, for the verdict under review.">
+          <EvidenceCard card={{ ...detail.card, verdict: detail.verdict }} linkFor={reviewLink} />
+        </Panel>
+        {evidence.data && (
+          <Panel title="Evidence" flush>
+            <EvidenceTable items={evidence.data.items} analysed />
+          </Panel>
+        )}
+        <Panel title="Viva answers" description="The grader's score, the quote it relied on and its rationale. Score flagged answers here.">
+          {detail.answers.length === 0 ? (
+            <p className="text-muted">No assessed viva counted for this verdict.</p>
+          ) : (
+            <ol className="divide-y divide-line">
+              {detail.answers.map((a) => <AnswerReview key={a.answerId} answer={a} verdictId={verdictId} />)}
+            </ol>
+          )}
+        </Panel>
+        {detail.modify && <ModifyReview task={detail.modify} />}
+      </div>
+      <div className="xl:sticky xl:top-[calc(var(--sp-topbar)+1.5rem)]">
+        <Decision detail={detail} verdictId={verdictId} />
+      </div>
+    </div>
   );
 }
 
 function AnswerReview({ answer, verdictId }: { answer: AnswerDetail; verdictId: number }) {
   return (
-    <li id={`answer-detail-${answer.answerId}`} className="space-y-3 border-b border-line pb-8 last:border-0 last:pb-0">
+    <li id={`answer-detail-${answer.answerId}`} className="scroll-mt-20 space-y-3 py-6 first:pt-0 last:pb-0">
       <p className="font-medium">{answer.position}. {answer.question}</p>
       {answer.snippet && (
         <CodeSnippet code={answer.snippet} firstLine={answer.snippetStart} filePath={answer.filePath}
           highlight={[answer.lineStart, answer.lineEnd]} />
       )}
-      <blockquote className="rounded-md border border-line bg-canvas p-3 text-sm whitespace-pre-wrap">
+      <blockquote className="rounded-sm border-l-2 border-line-strong bg-surface-2 px-3 py-2 text-base whitespace-pre-wrap">
         {answer.answer || <span className="text-muted">No answer given.</span>}
       </blockquote>
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -136,13 +141,12 @@ function ScoreForm({ answerId, verdictId }: { answerId: number; verdictId: numbe
       }}
     >
       <fieldset>
-        <legend className="text-sm font-bold">Your score against the rubric</legend>
-        <div className="mt-2 space-y-1">
+        <legend className="text-sm font-semibold">Your score against the rubric</legend>
+        <div className="mt-2 space-y-1.5">
           {[0, 1, 2, 3].map((n) => (
-            <label key={n} className="flex items-start gap-2 text-sm">
-              <input type="radio" name={`score-${answerId}`} value={n} checked={value === n} onChange={() => setValue(n)} />
-              <span><strong>{n}</strong> · {RUBRIC[n]}</span>
-            </label>
+            <ChoiceRow key={n} type="radio" name={`score-${answerId}`} value={n} checked={value === n} onChange={() => setValue(n)}>
+              <span className="font-mono">{n}</span> · <span className="font-normal">{RUBRIC[n]}</span>
+            </ChoiceRow>
           ))}
         </div>
       </fieldset>
@@ -155,7 +159,7 @@ function ScoreForm({ answerId, verdictId }: { answerId: number; verdictId: numbe
 function ModifyReview({ task }: { task: ModifyDetail }) {
   return (
     <div id="modify-detail">
-      <Section title="Modify task" description={task.instruction ?? task.unavailableReason ?? "No task."}>
+      <Panel title="Modify task" description={task.instruction ?? task.unavailableReason ?? "No task."}>
         <div className="space-y-4 text-sm">
           <p>
             Result: <strong>{task.summary ?? (task.status === "UNAVAILABLE" ? "No task available" : "Not attempted")}</strong>
@@ -163,19 +167,19 @@ function ModifyReview({ task }: { task: ModifyDetail }) {
           </p>
           {task.patch && (
             <div>
-              <h3 className="font-bold">Student's change ({task.filePath})</h3>
-              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs">{task.patch}</pre>
+              <h3 className="font-semibold">Student's change (<span className="font-mono">{task.filePath}</span>)</h3>
+              <pre className="mt-2 max-h-96 overflow-auto rounded-sm border border-line bg-surface-2 p-3 font-mono text-xs">{task.patch}</pre>
             </div>
           )}
           {task.output && (
             <div>
-              <h3 className="font-bold">Test output</h3>
-              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs">{task.output}</pre>
+              <h3 className="font-semibold">Test output</h3>
+              <pre className="mt-2 max-h-96 overflow-auto rounded-sm border border-line bg-surface-2 p-3 font-mono text-xs">{task.output}</pre>
             </div>
           )}
           {task.logRef && <p className="text-xs text-muted">Full log in the AI service workspace: <code>{task.logRef}</code></p>}
         </div>
-      </Section>
+      </Panel>
     </div>
   );
 }
@@ -188,11 +192,15 @@ function Decision({ detail, verdictId }: { detail: ReviewDetail; verdictId: numb
   const tooShort = note.trim().length < MIN_NOTE;
 
   return (
-    <Section title="Decision" description="Confirm the system verdict or replace it. Both are kept; the note is shown to the student.">
+    <Panel title="Decision" description="Confirm the system verdict or replace it. Both are kept; the note is shown to the student.">
+      <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted">System verdict</span>
+        <VerdictPill state={detail.verdict.systemState} />
+      </p>
       {detail.history.length > 0 && (
-        <ul className="mb-6 space-y-3 text-sm">
+        <ul className="mb-5 space-y-2 text-sm">
           {detail.history.map((h) => (
-            <li key={h.reviewId} className="rounded-md border border-line p-3">
+            <li key={h.reviewId} className="rounded-sm border border-line bg-surface-2 p-3">
               <p className="font-medium">
                 {new Date(h.at).toLocaleString()}: {h.action === "CONFIRM" ? "confirmed" : "changed to"} {verdictLabel(h.newState)}
               </p>
@@ -211,35 +219,31 @@ function Decision({ detail, verdictId }: { detail: ReviewDetail; verdictId: numb
               { onSuccess: () => setNote("") });
           }}
         >
-          <fieldset className="space-y-1 text-sm">
-            <legend className="font-bold">Action</legend>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="action" checked={action === "CONFIRM"} onChange={() => setAction("CONFIRM")} />
+          <fieldset className="space-y-1.5">
+            <legend className="mb-1.5 text-sm font-semibold">Action</legend>
+            <ChoiceRow type="radio" name="action" checked={action === "CONFIRM"} onChange={() => setAction("CONFIRM")}>
               Confirm: {verdictLabel(detail.verdict.systemState)}
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="action" checked={action === "OVERRIDE"} onChange={() => setAction("OVERRIDE")} />
+            </ChoiceRow>
+            <ChoiceRow type="radio" name="action" checked={action === "OVERRIDE"} onChange={() => setAction("OVERRIDE")}>
               Override
-            </label>
+            </ChoiceRow>
           </fieldset>
           {action === "OVERRIDE" && (
-            <label className="flex flex-col gap-1 text-sm">
-              New verdict
-              <select value={newState} onChange={(e) => setNewState(e.target.value as VerdictStateName)}
-                className="w-60 rounded-md border border-line bg-canvas p-2">
+            <div>
+              <Label htmlFor="decision-state">New verdict</Label>
+              <Select id="decision-state" className="mt-1 w-full" value={newState} onChange={(e) => setNewState(e.target.value as VerdictStateName)}>
                 {STATES.map((s) => <option key={s} value={s}>{verdictLabel(s)}</option>)}
-              </select>
-            </label>
+              </Select>
+            </div>
           )}
-          <label className="flex flex-col gap-1 text-sm">
-            Note (required, at least {MIN_NOTE} characters)
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={4000}
-              className="rounded-md border border-line bg-canvas p-2" />
-          </label>
+          <div>
+            <Label htmlFor="decision-note">Note (required, at least {MIN_NOTE} characters)</Label>
+            <Textarea id="decision-note" className="mt-1" value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={4000} />
+          </div>
           <FormError message={decide.error ? errorText(decide.error) : null} />
-          <Button type="submit" size="sm" disabled={tooShort || decide.isPending}>Save decision</Button>
+          <Button type="submit" className="w-full" disabled={tooShort || decide.isPending}>Save decision</Button>
         </form>
       )}
-    </Section>
+    </Panel>
   );
 }

@@ -71,7 +71,7 @@ export function EvidenceTable({ items, analysed }: { items: EvidenceView[]; anal
       rows={items}
       rowKey={(e) => e.id}
       empty={
-        <EmptyState title={analysed ? "No evidence found yet" : "Not checked yet"} className="items-center text-center">
+        <EmptyState title={analysed ? "Nothing found" : "Not checked yet"} className="items-center text-center">
           {analysed
             ? "No evidence found yet in the selected sources. Add a repository or document, then run ClaimCheck again."
             : "Run ClaimCheck to look for evidence."}

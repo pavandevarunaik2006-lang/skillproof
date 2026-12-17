@@ -115,6 +115,11 @@ export function EvidenceCard({ card, linkFor, children }: {
             </tr>
           </thead>
           <tbody>
+            {card.observations.length === 0 && (
+              <tr className="border-t border-line">
+                <td colSpan={3} className="py-3 text-muted">No observations yet. ClaimCheck and an assessed viva add them.</td>
+              </tr>
+            )}
             {card.observations.map((o, i) => {
               const href = linkFor(o);
               return (

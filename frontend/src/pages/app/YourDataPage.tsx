@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { AppLayout, Section, errorText } from "../../components/AppLayout";
-import { Button, useToast } from "../../design";
+import { Button, Input, Label, useToast } from "../../design";
 import { useAuth } from "../../lib/auth";
 import { useDeleteData } from "../../lib/review";
 import { FormError } from "../auth/AuthLayout";
@@ -19,7 +19,7 @@ export default function YourDataPage() {
   return (
     <AppLayout studentOnly requireConsent={false} title="Your data" intro="What SkillProof keeps about you, and how to remove all of it.">
       <Section title="What we keep">
-        <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+        <ul className="max-w-prose list-disc space-y-1.5 pl-5 text-base">
           <li>Your account (name, email, USN) and your consent record.</li>
           <li>Your GitHub connection (the token is encrypted) and copies of the repositories you chose.</li>
           <li>Uploaded certificates and reports, your claims, evidence, viva answers, modify-task changes and verdicts.</li>
@@ -43,13 +43,12 @@ export default function YourDataPage() {
             });
           }}
         >
-          <label className="flex flex-col gap-1 text-sm">
-            Type {WORD} to confirm
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
-              className="w-60 rounded-md border border-line bg-canvas p-2 font-mono" />
-          </label>
+          <div>
+            <Label htmlFor="delete-confirm">Type {WORD} to confirm</Label>
+            <Input id="delete-confirm" className="mt-1 w-60 font-mono" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </div>
           <FormError message={remove.error ? errorText(remove.error) : null} />
-          <Button type="submit" disabled={typed !== WORD || remove.isPending}>
+          <Button type="submit" variant="danger" disabled={typed !== WORD || remove.isPending}>
             {remove.isPending ? "Deleting…" : "Delete all my data"}
           </Button>
         </form>

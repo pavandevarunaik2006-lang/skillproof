@@ -183,7 +183,7 @@ function StaffHome() {
   const oldest = items.length ? items.reduce((a, b) => (a.waitingSince < b.waitingSince ? a : b)) : null;
 
   const columns: Column<QueueItem>[] = [
-    { key: "student", header: "Student", render: (i) => <span className="font-mono text-sm">{i.studentRef}</span> },
+    { key: "student", header: "Student", render: (i) => <span className="font-mono text-sm whitespace-nowrap">{i.studentRef}</span> },
     { key: "claim", header: "Claim", render: (i) => i.skillName },
     { key: "state", header: "System verdict", render: (i) => <VerdictPill state={i.state} /> },
     { key: "since", header: "Waiting since", render: (i) => <span className="text-muted">{new Date(i.waitingSince).toLocaleDateString()}</span> },
