@@ -76,8 +76,7 @@ function Hero() {
         then glow as verified.
       </p>
       <div className="mx-auto w-full max-w-6xl px-5 py-24 text-center">
-        <Badge tone="accent" className="mx-auto">BE CSE mini-project · SIT Mangaluru · 2026–27</Badge>
-        <h1 id="hero-title" className="mx-auto mt-6 max-w-4xl text-display leading-[1.02] font-bold">
+        <h1 id="hero-title" className="mx-auto max-w-4xl text-display leading-[1.02] font-bold">
           <StaggerText text="Skills, proven by" /> <StaggerText text="the code you wrote." className="sp-text-gradient" startIndex={3} />
         </h1>
         <Reveal delay={0.35}>
