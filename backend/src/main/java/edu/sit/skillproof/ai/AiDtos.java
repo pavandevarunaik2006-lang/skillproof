@@ -154,4 +154,30 @@ public final class AiDtos {
     public record RunResponse(String status, boolean passed, String summary, String output, String patch,
                               @JsonProperty("log_ref") String logRef) {
     }
+
+    // ------------------------------------------------------------------ TaskBridge (M4)
+
+    public record ChallengeRequest(String language,
+                                   @JsonProperty("skill_name") String skillName,
+                                   @JsonProperty("skill_code") String skillCode,
+                                   String seed) {
+    }
+
+    public record ChallengeResponse(String status, String title, String statement,
+                                    @JsonProperty("file_name") String fileName,
+                                    String starter,
+                                    @JsonProperty("test_name") String testName,
+                                    String tests, String solution, String reason,
+                                    @JsonProperty("llm_calls") List<LlmCall> llmCalls) {
+    }
+
+    public record AttemptRequest(String language,
+                                 @JsonProperty("file_name") String fileName,
+                                 String content,
+                                 @JsonProperty("test_name") String testName,
+                                 String tests) {
+    }
+
+    public record AttemptResponse(String status, boolean passed, String summary, String output) {
+    }
 }

@@ -15,7 +15,7 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "jobs")
 public class Job extends BaseEntity {
 
-    public enum Type { INGEST, CLAIMCHECK, VIVA_PREPARE, VIVA_GRADE, MODIFY_RUN }
+    public enum Type { INGEST, CLAIMCHECK, VIVA_PREPARE, VIVA_GRADE, MODIFY_RUN, CHALLENGE_GENERATE, CHALLENGE_RUN }
 
     public enum Status { QUEUED, RUNNING, DONE, FAILED }
 

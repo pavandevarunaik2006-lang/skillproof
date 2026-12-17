@@ -96,6 +96,16 @@ public class AiServiceClient {
                 .body(AiDtos.RunResponse.class));
     }
 
+    public AiDtos.ChallengeResponse challenge(AiDtos.ChallengeRequest request) {
+        return call(() -> http.post().uri("/ai/v1/challenges/generate").body(request).retrieve()
+                .body(AiDtos.ChallengeResponse.class));
+    }
+
+    public AiDtos.AttemptResponse challengeRun(AiDtos.AttemptRequest request) {
+        return call(() -> http.post().uri("/ai/v1/challenges/run").body(request).retrieve()
+                .body(AiDtos.AttemptResponse.class));
+    }
+
     private <T> T call(Supplier<T> request) {
         try {
             return request.get();

@@ -11,8 +11,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param minQuestions       fewer valid questions than this and the session cannot start
  * @param maxQuestions       questions per session
  * @param maxSnippets        evidence snippets questions are drawn from
+ * @param recheckQuestions   questions in a LiveProof re-check (FR-LP-2: a 5-7 minute viva)
+ * @param recheckQuestionTimeLimitS seconds per re-check question
  */
 @ConfigurationProperties(prefix = "skillproof.viva")
 public record VivaProperties(int questionTimeLimitS, int lateGraceS, int minQuestions, int maxQuestions,
-                             int maxSnippets) {
+                             int maxSnippets, int recheckQuestions, int recheckQuestionTimeLimitS) {
 }

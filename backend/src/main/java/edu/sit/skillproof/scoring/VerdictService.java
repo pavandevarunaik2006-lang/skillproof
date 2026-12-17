@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -51,12 +52,13 @@ public class VerdictService {
     private final ScoringProperties rules;
     private final EvidenceScorer scorer;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public VerdictService(ClaimRepository claims, EvidenceItemRepository evidence, VivaSessionRepository sessions,
                           VivaQuestionRepository questions, VivaAnswerRepository answers, ModifyTaskRepository tasks,
                           VerdictRepository verdicts, ReviewRepository reviews, AppealRepository appeals,
                           AuditService audit, ObjectMapper json, TransactionTemplate transactions,
-                          ScoringProperties rules, Clock clock) {
+                          ScoringProperties rules, Clock clock, ApplicationEventPublisher events) {
         this.claims = claims;
         this.evidence = evidence;
         this.sessions = sessions;
@@ -72,6 +74,7 @@ public class VerdictService {
         this.rules = rules;
         this.scorer = new EvidenceScorer(rules);
         this.clock = clock;
+        this.events = events;
     }
 
     /** What went into a verdict, or why none can be computed yet. */
@@ -109,9 +112,39 @@ public class VerdictService {
         });
     }
 
-    /** Recompute for the claim a viva session belongs to. */
+    /** A LiveProof re-check session changed (an answer graded, a test run done, or it finished). */
+    public record LiveProofSessionChanged(long sessionId) {
+    }
+
+    /**
+     * Recompute for the claim a viva session belongs to. A LiveProof re-check never changes the
+     * claim's verdict: it is scored on its own (FR-LP-2), so listeners are told instead.
+     */
     public Optional<Verdict> recomputeForSession(long sessionId) {
-        return sessions.findById(sessionId).flatMap(s -> recompute(s.getClaimId()));
+        Optional<VivaSession> session = sessions.findById(sessionId);
+        if (session.isPresent() && session.get().getMode() == VivaSession.Mode.LIVEPROOF) {
+            events.publishEvent(new LiveProofSessionChanged(sessionId));
+            return Optional.empty();
+        }
+        return session.flatMap(s -> recompute(s.getClaimId()));
+    }
+
+    /**
+     * FR-LP-2: scores one finished LiveProof session with the same rules as a verdict, without
+     * saving anything. Empty while a grade or a test run is pending, or if the session is not finished.
+     */
+    public Optional<ScoringResult> scoreSession(long sessionId) {
+        return transactions.execute(status -> {
+            VivaSession session = sessions.findById(sessionId).orElse(null);
+            if (session == null || session.getStatus() != VivaSession.Status.FINISHED) {
+                return Optional.<ScoringResult>empty();
+            }
+            Claim claim = claims.findById(session.getClaimId()).orElse(null);
+            if (claim == null) {
+                return Optional.<ScoringResult>empty();
+            }
+            return inputs(claim, Optional.of(session)).map(i -> scorer.score(i.input()));
+        });
     }
 
     /**
@@ -125,8 +158,14 @@ public class VerdictService {
         claims.save(claim);
     }
 
-    /** Reads the inputs for a claim. Empty while a grade is pending or the modify task is being tested. */
+    /** Reads the inputs for a claim and its latest finished assessed viva. */
     Optional<Inputs> inputs(Claim claim) {
+        return inputs(claim, sessions.findFirstByClaimIdAndModeAndStatusOrderByFinishedAtDescIdDesc(
+                claim.getId(), VivaSession.Mode.ASSESSED, VivaSession.Status.FINISHED));
+    }
+
+    /** Reads the inputs for a claim and one viva session. Empty while a grade is pending or the modify task is being tested. */
+    Optional<Inputs> inputs(Claim claim, Optional<VivaSession> session) {
         List<EvidenceItem> items = evidence.findByClaimIdOrderByLevelDescFilePathAsc(claim.getId());
         EvidenceItem bestCode = items.stream().filter(i -> i.getType() == EvidenceItem.Type.CODE)
                 .max((a, b) -> Integer.compare(a.getLevel(), b.getLevel())).orElse(null);
@@ -135,8 +174,6 @@ public class VerdictService {
         List<ScoringInput.AnswerScore> scores = new ArrayList<>();
         int unmarkedFlagged = 0;
         ScoringInput.ModifyOutcome modify = null;
-        Optional<VivaSession> session = sessions.findFirstByClaimIdAndModeAndStatusOrderByFinishedAtDescIdDesc(
-                claim.getId(), VivaSession.Mode.ASSESSED, VivaSession.Status.FINISHED);
         if (session.isPresent()) {
             List<Long> questionIds = questions.findBySessionIdOrderByPositionAsc(session.get().getId()).stream()
                     .map(VivaQuestion::getId).toList();

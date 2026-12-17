@@ -49,6 +49,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                        // FR-LP-1, FR-LP-2: the public badge page and the verifier's re-check request
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/badges/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/badges/*/recheck").permitAll()
+                        .requestMatchers("/api/v1/badges/**", "/api/v1/recheck-requests/**").hasRole("STUDENT")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         // CodeViva is students only; checked before request bodies are validated.
@@ -56,6 +60,9 @@ public class SecurityConfig {
                         // M3: appeals and deletion are students only; review and marking are staff only.
                         .requestMatchers("/api/v1/verdicts/*/appeal", "/api/v1/me/data").hasRole("STUDENT")
                         .requestMatchers("/api/v1/review/**", "/api/v1/marking/**").hasAnyRole("FACULTY", "ADMIN")
+                        // M4: gap reports and practice challenges are students only; badge pages are public.
+                        .requestMatchers("/api/v1/taskbridge/roles/*/gap", "/api/v1/taskbridge/skills/**",
+                                "/api/v1/taskbridge/challenges/**").hasRole("STUDENT")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
