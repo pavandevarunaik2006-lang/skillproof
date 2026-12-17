@@ -1,5 +1,6 @@
 package edu.sit.skillproof.ai;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.sit.skillproof.ai.AiDtos.ClaimCheckRequest;
@@ -33,6 +34,7 @@ public class AiServiceClient {
     private final RestClient http;
     private final ObjectMapper json;
 
+    @Autowired
     public AiServiceClient(IntakeProperties properties, RestClient.Builder builder, ObjectMapper json) {
         this(builder.clone().requestFactory(timeouts(properties.aiService())), properties.aiService(), json);
     }

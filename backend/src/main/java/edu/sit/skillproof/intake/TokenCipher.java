@@ -1,5 +1,6 @@
 package edu.sit.skillproof.intake;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import edu.sit.skillproof.config.IntakeProperties;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +27,7 @@ public class TokenCipher {
     private final SecretKey key;
     private final SecureRandom random = new SecureRandom();
 
+    @Autowired
     public TokenCipher(IntakeProperties properties) {
         this(properties.crypto().tokenKey());
     }
