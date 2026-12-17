@@ -8,6 +8,9 @@ const STUDENT_LINKS = [
   { to: "/app", label: "Home", end: true },
   { to: "/app/evidence", label: "Evidence" },
   { to: "/app/claims", label: "Claims" },
+  { to: "/app/skills", label: "Skill graph" },
+  { to: "/app/taskbridge", label: "TaskBridge" },
+  { to: "/app/badges", label: "Badges" },
   { to: "/app/data", label: "Your data" },
 ];
 
@@ -15,6 +18,7 @@ const STAFF_LINKS = [
   { to: "/app", label: "Home", end: true },
   { to: "/app/review", label: "Review queue" },
   { to: "/app/marking", label: "Double-marking" },
+  { to: "/app/skills", label: "Skill graph" },
 ];
 
 /**
