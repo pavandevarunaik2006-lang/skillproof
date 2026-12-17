@@ -45,7 +45,7 @@ function MarkForm({ item }: { item: MarkItem }) {
           <CodeSnippet code={item.snippet} firstLine={item.snippetStart} filePath={item.filePath}
             highlight={[item.lineStart, item.lineEnd]} />
         )}
-        <blockquote className="rounded-md border border-glass-border bg-bg p-3 text-sm whitespace-pre-wrap">
+        <blockquote className="rounded-md border border-line bg-canvas p-3 text-sm whitespace-pre-wrap">
           {item.answer || <span className="text-muted">No answer given.</span>}
         </blockquote>
         <form
@@ -69,7 +69,7 @@ function MarkForm({ item }: { item: MarkItem }) {
           <label className="flex flex-col gap-1 text-sm">
             Note (optional)
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000}
-              className="rounded-md border border-glass-border bg-bg p-2" />
+              className="rounded-md border border-line bg-canvas p-2" />
           </label>
           <FormError message={mark.error ? errorText(mark.error) : null} />
           <Button type="submit" size="sm" disabled={score === null || mark.isPending}>Save and show the next answer</Button>

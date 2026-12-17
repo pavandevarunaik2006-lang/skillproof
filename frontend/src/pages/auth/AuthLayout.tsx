@@ -1,3 +1,4 @@
+import { ErrorNote } from "../../design";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { SiteHeader } from "../../components/SiteHeader";
 import { Card } from "../../design";
@@ -26,13 +27,13 @@ export function Field({
   const id = `field-${input.name}`;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-text">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-1.5 block h-11 w-full rounded-md border border-glass-border bg-bg px-3 text-text placeholder:text-faint focus:border-cyan focus:outline-none focus-visible:outline-2 focus-visible:outline-(--sp-focus)"
+        className="mt-1.5 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-ink placeholder:text-faint focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-(--sp-focus)"
         {...input}
       />
       {hint && (
@@ -44,11 +45,7 @@ export function Field({
   );
 }
 
+/** Kept for the pages that import it from here; an ErrorNote. */
 export function FormError({ message }: { message: string | null }) {
-  if (!message) return null;
-  return (
-    <p role="alert" className="rounded-md border border-[color-mix(in_srgb,var(--sp-danger)_45%,transparent)] px-3 py-2 text-sm text-danger">
-      {message}
-    </p>
-  );
+  return <ErrorNote message={message} />;
 }

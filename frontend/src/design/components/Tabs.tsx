@@ -24,7 +24,7 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
 
   return (
     <div>
-      <div role="tablist" aria-label={label} className="inline-flex gap-1 rounded-full border border-glass-border bg-surface p-1">
+      <div role="tablist" aria-label={label} className="inline-flex gap-1 rounded-full border border-line bg-surface p-1">
         {items.map((item, i) => {
           const selected = item.id === active;
           return (
@@ -42,7 +42,7 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cx(
                 "rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-(--sp-dur-fast)",
-                selected ? "bg-surface-2 text-text" : "text-muted hover:text-text",
+                selected ? "bg-surface-2 text-ink" : "text-muted hover:text-ink",
               )}
             >
               {item.label}

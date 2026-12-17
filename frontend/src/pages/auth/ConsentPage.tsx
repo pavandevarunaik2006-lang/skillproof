@@ -34,7 +34,7 @@ export default function ConsentPage() {
   return (
     <AuthLayout title="Before we look at any of your code" intro={status.data && <>Consent version {status.data.version}</>}>
       <div className="space-y-4 text-sm text-muted">
-        <p className="text-text">SkillProof needs your permission to:</p>
+        <p className="text-ink">SkillProof needs your permission to:</p>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>read the GitHub repositories you choose, with read-only access;</li>
           <li>analyse that code for evidence of the skills you claim;</li>
@@ -47,8 +47,8 @@ export default function ConsentPage() {
           opt-in. You can withdraw consent or delete all your data at any time.
         </p>
       </div>
-      <label className="mt-6 flex items-start gap-3 text-sm text-text">
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-(--sp-cyan)" />
+      <label className="mt-6 flex items-start gap-3 text-sm text-ink">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-(--sp-accent)" />
         I have read this and agree to SkillProof using my data for these purposes.
       </label>
       <div className="mt-4">

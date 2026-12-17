@@ -51,7 +51,7 @@ export default function ReviewDetailPage() {
 }
 
 function reviewLink(o: ObservationView): string | undefined {
-  if (o.sourceId === null) return undefined;
+  if (o.sourceId == null) return undefined;
   if (o.kind === "CODE") return `#evidence-${o.sourceId}`;
   if (o.kind === "VIVA_ANSWER") return `#answer-detail-${o.sourceId}`;
   return "#modify-detail";
@@ -62,7 +62,7 @@ function ReviewBody({ detail, verdictId }: { detail: ReviewDetail; verdictId: nu
   return (
     <>
       {!detail.latest && (
-        <p role="note" className="rounded-md border border-glass-border p-3 text-sm text-muted">
+        <p role="note" className="rounded-md border border-line p-3 text-sm text-muted">
           The inputs changed after this verdict was computed. Decisions can only be made on the latest verdict.
         </p>
       )}
@@ -92,13 +92,13 @@ function ReviewBody({ detail, verdictId }: { detail: ReviewDetail; verdictId: nu
 
 function AnswerReview({ answer, verdictId }: { answer: AnswerDetail; verdictId: number }) {
   return (
-    <li id={`answer-detail-${answer.answerId}`} className="space-y-3 border-b border-glass-border pb-8 last:border-0 last:pb-0">
+    <li id={`answer-detail-${answer.answerId}`} className="space-y-3 border-b border-line pb-8 last:border-0 last:pb-0">
       <p className="font-medium">{answer.position}. {answer.question}</p>
       {answer.snippet && (
         <CodeSnippet code={answer.snippet} firstLine={answer.snippetStart} filePath={answer.filePath}
           highlight={[answer.lineStart, answer.lineEnd]} />
       )}
-      <blockquote className="rounded-md border border-glass-border bg-bg p-3 text-sm whitespace-pre-wrap">
+      <blockquote className="rounded-md border border-line bg-canvas p-3 text-sm whitespace-pre-wrap">
         {answer.answer || <span className="text-muted">No answer given.</span>}
       </blockquote>
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -112,7 +112,7 @@ function AnswerReview({ answer, verdictId }: { answer: AnswerDetail; verdictId: 
       </div>
       {answer.llmQuote && (
         <p className="text-sm text-muted">
-          Relied on: <mark className="rounded bg-[color-mix(in_srgb,var(--sp-cyan)_15%,transparent)] px-1 text-text">{answer.llmQuote}</mark>
+          Relied on: <mark className="sp-mark">{answer.llmQuote}</mark>
         </p>
       )}
       {answer.llmRationale && <p className="text-sm text-muted">{answer.llmRationale}</p>}
@@ -164,13 +164,13 @@ function ModifyReview({ task }: { task: ModifyDetail }) {
           {task.patch && (
             <div>
               <h3 className="font-bold">Student's change ({task.filePath})</h3>
-              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-glass-border bg-bg p-3 font-mono text-xs">{task.patch}</pre>
+              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs">{task.patch}</pre>
             </div>
           )}
           {task.output && (
             <div>
               <h3 className="font-bold">Test output</h3>
-              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-glass-border bg-bg p-3 font-mono text-xs">{task.output}</pre>
+              <pre className="mt-2 max-h-96 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs">{task.output}</pre>
             </div>
           )}
           {task.logRef && <p className="text-xs text-muted">Full log in the AI service workspace: <code>{task.logRef}</code></p>}
@@ -192,7 +192,7 @@ function Decision({ detail, verdictId }: { detail: ReviewDetail; verdictId: numb
       {detail.history.length > 0 && (
         <ul className="mb-6 space-y-3 text-sm">
           {detail.history.map((h) => (
-            <li key={h.reviewId} className="rounded-md border border-glass-border p-3">
+            <li key={h.reviewId} className="rounded-md border border-line p-3">
               <p className="font-medium">
                 {new Date(h.at).toLocaleString()}: {h.action === "CONFIRM" ? "confirmed" : "changed to"} {verdictLabel(h.newState)}
               </p>
@@ -226,7 +226,7 @@ function Decision({ detail, verdictId }: { detail: ReviewDetail; verdictId: numb
             <label className="flex flex-col gap-1 text-sm">
               New verdict
               <select value={newState} onChange={(e) => setNewState(e.target.value as VerdictStateName)}
-                className="w-60 rounded-md border border-glass-border bg-bg p-2">
+                className="w-60 rounded-md border border-line bg-canvas p-2">
                 {STATES.map((s) => <option key={s} value={s}>{verdictLabel(s)}</option>)}
               </select>
             </label>
@@ -234,7 +234,7 @@ function Decision({ detail, verdictId }: { detail: ReviewDetail; verdictId: numb
           <label className="flex flex-col gap-1 text-sm">
             Note (required, at least {MIN_NOTE} characters)
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={4000}
-              className="rounded-md border border-glass-border bg-bg p-2" />
+              className="rounded-md border border-line bg-canvas p-2" />
           </label>
           <FormError message={decide.error ? errorText(decide.error) : null} />
           <Button type="submit" size="sm" disabled={tooShort || decide.isPending}>Save decision</Button>

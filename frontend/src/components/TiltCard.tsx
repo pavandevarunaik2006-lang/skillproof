@@ -32,7 +32,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
         onPointerLeave={reset}
         style={reduced ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         className={cx(
-          "group relative h-full overflow-hidden rounded-lg border border-glass-border bg-surface p-6 shadow-card",
+          "group relative h-full overflow-hidden rounded-md border border-line bg-surface p-6",
           className,
         )}
       >

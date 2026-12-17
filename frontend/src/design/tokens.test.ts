@@ -28,16 +28,21 @@ describe.each([
   ["light", '[data-theme="light"]'],
 ])("%s theme meets WCAG AA (4.5:1) for text", (_name, selector) => {
   const t = themeVars(selector);
-  const surfaces = ["bg", "bg-raised", "surface", "surface-2"];
-  const texts = ["text", "text-muted", "text-faint", "accent-text", "supported", "weak", "insufficient", "danger"];
+  const surfaces = ["canvas", "surface", "surface-2"];
+  const texts = ["ink", "ink-muted", "ink-faint", "accent", "supported", "weak", "insufficient", "danger"];
 
   it.each(surfaces.flatMap((s) => texts.map((x) => [x, s])))("%s on %s", (text, surface) => {
     expect(contrast(t[text], t[surface])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("button text on both ends of the accent gradient", () => {
-    expect(contrast(t["on-accent"], t["cyan"])).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t["on-accent"], t["violet"])).toBeGreaterThanOrEqual(4.5);
+  it("text on filled accents, highlights and soft verdict tints", () => {
+    expect(contrast(t["on-accent"], t["accent"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["on-accent"], t["accent-hover"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["on-highlight"], t["highlight"])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["accent"], t["accent-soft"])).toBeGreaterThanOrEqual(4.5);
+    for (const v of ["supported", "weak", "insufficient", "danger"]) {
+      expect(contrast(t[v], t[`${v}-soft`])).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

@@ -1,10 +1,8 @@
-import { AnimatePresence, motion } from "motion/react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
-import { calmTransition } from "./design/motion";
-import LandingPage from "./pages/landing/LandingPage";
 
 // The landing page is in the main bundle (first paint); everything else loads on demand.
+const LandingPage = lazy(() => import("./pages/landing/LandingPage")); // TEMP lazy until the landing rewrite
 const DesignGuidePage = lazy(() => import("./pages/DesignGuidePage"));
 const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
 const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));
@@ -28,19 +26,14 @@ const PublicBadgePage = lazy(() => import("./pages/PublicBadgePage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 export default function App() {
-  const location = useLocation();
+  const { pathname, hash } = useLocation();
+  // New page, new scroll position; in-page anchors (#answer-2) keep theirs. No page transitions.
+  useEffect(() => {
+    if (!hash) window.scrollTo({ top: 0 });
+  }, [pathname, hash]);
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={calmTransition}
-        onAnimationStart={() => window.scrollTo({ top: 0 })}
-      >
         <Suspense fallback={<div className="min-h-dvh" />}>
-          <Routes location={location}>
+          <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/design" element={<DesignGuidePage />} />
             <Route path="/signin" element={<SignInPage />} />
@@ -65,7 +58,5 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </motion.div>
-    </AnimatePresence>
   );
 }

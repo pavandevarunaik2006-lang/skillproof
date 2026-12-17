@@ -95,7 +95,7 @@ export function ChallengePage() {
                 onChange={(e) => setContent(e.target.value)}
                 rows={18}
                 spellCheck={false}
-                className="block w-full rounded-md border border-glass-border bg-bg p-3 font-mono text-[0.8125rem] leading-6 text-text focus:border-cyan focus:outline-none"
+                className="block w-full rounded-md border border-line bg-canvas p-3 font-mono text-[0.8125rem] leading-6 text-ink focus:border-accent focus:outline-none"
               />
               <FormError message={submitAttempt.error ? errorText(submitAttempt.error) : null} />
               <div className="flex gap-3">
@@ -140,7 +140,7 @@ function AttemptLine({ attempt }: { attempt: AttemptView }) {
           <span className="ml-2 text-faint">{when}</span>
         </p>
         {attempt.output && (
-          <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-bg p-3 font-mono text-xs text-muted">{attempt.output}</pre>
+          <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-canvas p-3 font-mono text-xs text-muted">{attempt.output}</pre>
         )}
       </Card>
     </li>

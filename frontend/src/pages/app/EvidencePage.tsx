@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
-import { AppLayout, Section, errorText } from "../../components/AppLayout";
-import { Badge, Button, DataTable, useToast, type Column } from "../../design";
+import { GitBranch, Upload } from "lucide-react";
+import { AppLayout, errorText } from "../../components/AppLayout";
+import { Badge, Button, DataTable, EmptyState, Label, Loading, Panel, Select, useToast, type Column } from "../../design";
 import {
   useAvailableRepos,
   useDocuments,
@@ -20,7 +21,7 @@ export default function EvidencePage() {
   return (
     <AppLayout
       studentOnly
-      title="Evidence"
+      title="Evidence sources"
       intro="Choose the repositories and documents SkillProof may read. Access is read-only, and you can remove anything at any time."
     >
       <GitHubSection />
@@ -55,11 +56,12 @@ function GitHubSection() {
   );
 
   return (
-    <Section
-      title="GitHub"
+    <Panel
+      flush
+      title={<span className="inline-flex items-center gap-2"><GitBranch aria-hidden="true" className="size-4 text-muted" />GitHub repositories</span>}
       description={
         connected ? (
-          <>Connected as <span className="font-medium text-text">{status.data?.login}</span>. SkillProof can only read the repositories you granted.</>
+          <>Connected as <span className="font-medium text-ink">{status.data?.login}</span>. SkillProof can only read the repositories you granted.</>
         ) : status.data && !status.data.configured ? (
           "GitHub sign-in is not set up on this server yet. Ask the administrator to configure the GitHub App."
         ) : (
@@ -68,10 +70,12 @@ function GitHubSection() {
       }
       actions={actions}
     >
-      <FormError message={startGitHub.error || disconnectGitHub.error ? errorText(startGitHub.error ?? disconnectGitHub.error) : null} />
+      {(startGitHub.error || disconnectGitHub.error) && (
+        <div className="p-4 pb-0"><FormError message={errorText(startGitHub.error ?? disconnectGitHub.error)} /></div>
+      )}
       <SelectedRepos />
       {connected && <AvailableRepos />}
-    </Section>
+    </Panel>
   );
 }
 
@@ -91,7 +95,7 @@ function SelectedRepos() {
       key: "name",
       header: "Repository",
       render: (r) => (
-        <a href={r.webUrl} target="_blank" rel="noreferrer" className="font-medium text-accent underline-offset-4 hover:underline">
+        <a href={r.webUrl} target="_blank" rel="noreferrer" className="font-mono text-sm font-medium text-ink hover:text-accent hover:underline">
           {r.fullName}
         </a>
       ),
@@ -100,13 +104,13 @@ function SelectedRepos() {
       key: "status",
       header: "Status",
       render: (r) => (
-        <span className="flex flex-col gap-1">
+        <span className="flex flex-col items-start gap-1">
           <Badge tone={REPO_STATUS[r.status].tone}>{REPO_STATUS[r.status].label}</Badge>
           {r.lastError && <span className="text-xs text-muted">{r.lastError}</span>}
         </span>
       ),
     },
-    { key: "files", header: "Files read", align: "right", render: (r) => (r.status === "READY" ? r.filesAnalysed : "–") },
+    { key: "files", header: "Files read", align: "right", render: (r) => <span className="font-mono">{r.status === "READY" ? r.filesAnalysed : "–"}</span> },
     {
       key: "remove",
       header: "Actions",
@@ -119,14 +123,20 @@ function SelectedRepos() {
     },
   ];
 
-  if (repos.error) return <FormError message={errorText(repos.error)} />;
+  if (repos.error) return <div className="p-4"><FormError message={errorText(repos.error)} /></div>;
+  if (repos.isLoading) return <Loading className="p-4" />;
   return (
     <DataTable
       caption="Selected repositories"
+      framed={false}
       columns={columns}
       rows={repos.data ?? []}
       rowKey={(r) => r.id}
-      empty={repos.isLoading ? "Loading…" : "No repositories selected yet."}
+      empty={
+        <EmptyState title="No repositories selected yet" className="items-center text-center">
+          Only repositories you add here are read, and only while they stay here.
+        </EmptyState>
+      }
     />
   );
 }
@@ -148,12 +158,12 @@ function AvailableRepos() {
       header: "Repository",
       render: (r) => (
         <span className="flex flex-wrap items-center gap-2">
-          {r.fullName}
+          <span className="font-mono text-sm">{r.fullName}</span>
           {r.isPrivate && <Badge>private</Badge>}
         </span>
       ),
     },
-    { key: "size", header: "Size", align: "right", render: (r) => `${(r.sizeKb / 1024).toFixed(1)} MB` },
+    { key: "size", header: "Size", align: "right", render: (r) => <span className="font-mono">{(r.sizeKb / 1024).toFixed(1)} MB</span> },
     {
       key: "add",
       header: "Actions",
@@ -170,10 +180,15 @@ function AvailableRepos() {
   ];
 
   return (
-    <div className="mt-6 space-y-3">
-      <FormError message={available.error || selectRepo.error ? errorText(available.error ?? selectRepo.error) : null} />
+    <div className="border-t border-line">
+      <h3 className="px-4 pt-4 pb-1 text-base font-semibold">Repositories you granted</h3>
+      <p className="px-4 pb-2 text-sm text-muted">Add the ones SkillProof should read.</p>
+      {(available.error || selectRepo.error) && (
+        <div className="px-4 pb-2"><FormError message={errorText(available.error ?? selectRepo.error)} /></div>
+      )}
       <DataTable
         caption="Repositories you granted"
+        framed={false}
         columns={columns}
         rows={choices}
         rowKey={(r) => r.fullName}
@@ -206,9 +221,9 @@ function DocumentsSection() {
   };
 
   const columns: Column<DocumentView>[] = [
-    { key: "name", header: "File", render: (d) => <span className="font-medium">{d.filename}</span> },
+    { key: "name", header: "File", render: (d) => <span className="font-mono text-sm font-medium">{d.filename}</span> },
     { key: "kind", header: "Kind", render: (d) => (d.kind === "CERTIFICATE" ? "Certificate" : "Project report") },
-    { key: "pages", header: "Pages", align: "right", render: (d) => d.pages },
+    { key: "pages", header: "Pages", align: "right", render: (d) => <span className="font-mono">{d.pages}</span> },
     {
       key: "remove",
       header: "Actions",
@@ -222,46 +237,43 @@ function DocumentsSection() {
   ];
 
   return (
-    <Section
+    <Panel
+      flush
       title="Certificates and reports"
       description="PDF only, up to 10 MB. SkillProof keeps only the extracted text. A document can show a skill is mentioned, never more."
     >
-      <form onSubmit={onSubmit} className="mb-6 flex flex-wrap items-end gap-3">
+      <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-3 border-b border-line p-4">
         <div>
-          <label htmlFor="upload-file" className="block text-sm font-medium">PDF file</label>
+          <Label htmlFor="upload-file">PDF file</Label>
           <input
             id="upload-file"
             ref={fileInput}
             type="file"
             accept="application/pdf,.pdf"
             required
-            className="mt-1.5 block text-sm text-muted file:mr-3 file:rounded-full file:border file:border-glass-border file:bg-surface-2 file:px-4 file:py-2 file:text-text"
+            className="mt-1 block text-sm text-muted file:mr-3 file:h-9 file:rounded-sm file:border file:border-line-strong file:bg-surface file:px-3 file:font-medium file:text-ink hover:file:bg-surface-2"
           />
         </div>
         <div>
-          <label htmlFor="upload-kind" className="block text-sm font-medium">Kind</label>
-          <select
-            id="upload-kind"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as DocumentKind)}
-            className="mt-1.5 block h-10 rounded-md border border-glass-border bg-bg px-3 text-sm text-text focus:border-cyan focus:outline-none"
-          >
+          <Label htmlFor="upload-kind">Kind</Label>
+          <Select id="upload-kind" className="mt-1" value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)}>
             <option value="CERTIFICATE">Certificate</option>
             <option value="REPORT">Project report</option>
-          </select>
+          </Select>
         </div>
-        <Button type="submit" size="sm" disabled={upload.isPending}>
+        <Button type="submit" icon={<Upload aria-hidden="true" />} disabled={upload.isPending}>
           {upload.isPending ? "Uploading…" : "Upload"}
         </Button>
       </form>
-      <FormError message={upload.error ? errorText(upload.error) : null} />
+      {upload.error && <div className="px-4 pt-4"><FormError message={errorText(upload.error)} /></div>}
       <DataTable
         caption="Uploaded documents"
+        framed={false}
         columns={columns}
         rows={documents.data ?? []}
         rowKey={(d) => d.id}
         empty={documents.isLoading ? "Loading…" : "No documents uploaded."}
       />
-    </Section>
+    </Panel>
   );
 }

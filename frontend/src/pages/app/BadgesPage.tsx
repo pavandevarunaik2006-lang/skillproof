@@ -60,7 +60,7 @@ function NewBadge({ badges }: { badges: MyBadge[] }) {
             <legend className="text-sm font-medium">Skill</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {supported.map((n) => (
-                <label key={n.id} className="flex items-center gap-2 rounded-md border border-glass-border px-3 py-2 text-sm has-[:checked]:border-cyan">
+                <label key={n.id} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm has-[:checked]:border-accent">
                   <input type="radio" name="badge-skill" checked={claimId === n.claimId} onChange={() => setClaimId(n.claimId)} />
                   {n.name}
                 </label>

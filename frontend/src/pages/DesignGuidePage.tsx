@@ -48,7 +48,7 @@ export default function DesignGuidePage() {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-16" aria-labelledby={`dg-${title}`}>
-      <h2 id={`dg-${title}`} className="border-b border-glass-border pb-3 text-2xl font-bold">
+      <h2 id={`dg-${title}`} className="border-b border-line pb-3 text-2xl font-bold">
         {title}
       </h2>
       <div className="mt-6">{children}</div>
@@ -67,7 +67,7 @@ function Colours() {
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
         {swatches.map((name) => (
           <li key={name}>
-            <div className="h-16 rounded-md border border-glass-border" style={{ background: `var(--sp-${name})` }} />
+            <div className="h-16 rounded-md border border-line" style={{ background: `var(--sp-${name})` }} />
             <p className="mt-2 font-mono text-xs text-muted">--sp-{name}</p>
           </li>
         ))}

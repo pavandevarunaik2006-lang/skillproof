@@ -46,7 +46,7 @@ export default function YourDataPage() {
           <label className="flex flex-col gap-1 text-sm">
             Type {WORD} to confirm
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
-              className="w-60 rounded-md border border-glass-border bg-bg p-2 font-mono" />
+              className="w-60 rounded-md border border-line bg-canvas p-2 font-mono" />
           </label>
           <FormError message={remove.error ? errorText(remove.error) : null} />
           <Button type="submit" disabled={typed !== WORD || remove.isPending}>

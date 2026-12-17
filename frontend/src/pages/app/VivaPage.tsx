@@ -110,14 +110,14 @@ function QuestionStep({ view, question }: { view: VivaView; question: CurrentQue
           />
         )}
         <form onSubmit={onSubmit} className="space-y-3">
-          <label htmlFor="viva-answer" className="block text-base font-medium text-text">{question.text}</label>
+          <label htmlFor="viva-answer" className="block text-base font-medium text-ink">{question.text}</label>
           <textarea
             id="viva-answer"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={8}
             maxLength={10000}
-            className="block w-full rounded-md border border-glass-border bg-bg p-3 text-text focus:border-cyan focus:outline-none"
+            className="block w-full rounded-md border border-line bg-canvas p-3 text-ink focus:border-accent focus:outline-none"
           />
           {left === 0 && (
             <p className="text-sm text-muted">Time is up. You can still submit; the answer will be marked as late.</p>
@@ -137,7 +137,7 @@ function Timer({ left }: { left: number }) {
   const announce = left === 60 ? "One minute left." : left === 0 ? "Time is up." : "";
   return (
     <div className="text-right">
-      <p className="font-mono text-2xl tabular-nums text-text" aria-hidden="true">{formatClock(left)}</p>
+      <p className="font-mono text-2xl tabular-nums text-ink" aria-hidden="true">{formatClock(left)}</p>
       <p className="text-xs text-muted">{left > 0 ? "left" : "time is up"}</p>
       <span className="sr-only" aria-live="polite">{announce}</span>
     </div>
@@ -165,7 +165,7 @@ function ModifyStep({ view }: { view: VivaView }) {
           </p>
         ) : (
           <div className="space-y-4">
-            <p className="max-w-3xl text-text">{task.instruction}</p>
+            <p className="max-w-3xl text-ink">{task.instruction}</p>
             {(task.status === "READY" || task.status === "RUNNING") && (
               <form
                 onSubmit={(e) => {
@@ -183,7 +183,7 @@ function ModifyStep({ view }: { view: VivaView }) {
                   onChange={(e) => setContent(e.target.value)}
                   rows={18}
                   spellCheck={false}
-                  className="block w-full rounded-md border border-glass-border bg-bg p-3 font-mono text-[0.8125rem] leading-6 text-text focus:border-cyan focus:outline-none"
+                  className="block w-full rounded-md border border-line bg-canvas p-3 font-mono text-[0.8125rem] leading-6 text-ink focus:border-accent focus:outline-none"
                 />
                 <FormError message={modify.error ? errorText(modify.error) : null} />
                 <Button type="submit" disabled={busy || modify.isPending}>
@@ -221,7 +221,7 @@ function RunResult({ task, mode }: { task: ModifyView; mode: string }) {
       {mode === "PRACTICE" && task.output && (
         <details>
           <summary className="cursor-pointer text-sm text-accent">Test output</summary>
-          <pre className="mt-2 max-h-72 overflow-auto rounded-md border border-glass-border bg-bg p-3 font-mono text-xs whitespace-pre-wrap">
+          <pre className="mt-2 max-h-72 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs whitespace-pre-wrap">
             {task.output}
           </pre>
         </details>
@@ -265,14 +265,14 @@ function Results({ view }: { view: VivaView }) {
 
 function ResultItem({ result }: { result: AnswerResult }) {
   return (
-    <li id={`answer-${result.position}`} className="space-y-2 border-b border-glass-border pb-6 last:border-0 last:pb-0">
-      <p className="font-medium text-text">
+    <li id={`answer-${result.position}`} className="space-y-2 border-b border-line pb-6 last:border-0 last:pb-0">
+      <p className="font-medium text-ink">
         {result.position}. {result.question}
       </p>
       <p className="font-mono text-xs text-muted">
         {result.filePath}:{result.lineStart}–{result.lineEnd}
       </p>
-      <blockquote className="rounded-md border border-glass-border bg-bg p-3 text-sm whitespace-pre-wrap text-text">
+      <blockquote className="rounded-md border border-line bg-canvas p-3 text-sm whitespace-pre-wrap text-ink">
         {result.answer || <span className="text-muted">No answer given.</span>}
       </blockquote>
       <div className="flex flex-wrap items-center gap-2">
@@ -283,7 +283,7 @@ function ResultItem({ result }: { result: AnswerResult }) {
         <>
           {result.quote && (
             <p className="text-sm text-muted">
-              Relied on: <mark className="rounded bg-[color-mix(in_srgb,var(--sp-cyan)_15%,transparent)] px-1 text-text">{result.quote}</mark>
+              Relied on: <mark className="sp-mark">{result.quote}</mark>
             </p>
           )}
           {result.rationale && <p className="text-sm text-muted">{result.rationale}</p>}

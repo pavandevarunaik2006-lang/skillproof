@@ -31,7 +31,7 @@ export default function TaskBridgePage() {
             {roles.data.map((role) => (
               <label
                 key={role.code}
-                className="flex cursor-pointer items-center gap-2 rounded-md border border-glass-border px-3 py-2 text-sm has-[:checked]:border-cyan"
+                className="flex cursor-pointer items-center gap-2 rounded-md border border-line px-3 py-2 text-sm has-[:checked]:border-accent"
               >
                 <input type="radio" name="role" value={role.code} checked={selected === role.code} onChange={() => setRoleCode(role.code)} />
                 {role.name}

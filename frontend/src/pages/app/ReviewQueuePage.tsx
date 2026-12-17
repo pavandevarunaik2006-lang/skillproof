@@ -81,11 +81,11 @@ function ExtendTime() {
         <label className="flex flex-col gap-1 text-sm">
           Viva number
           <input value={sessionId} onChange={(e) => setSessionId(e.target.value.replace(/\D/g, ""))} inputMode="numeric"
-            required className="w-32 rounded-md border border-glass-border bg-bg p-2" />
+            required className="w-32 rounded-md border border-line bg-canvas p-2" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Extra minutes per question
-          <select value={minutes} onChange={(e) => setMinutes(e.target.value)} className="rounded-md border border-glass-border bg-bg p-2">
+          <select value={minutes} onChange={(e) => setMinutes(e.target.value)} className="rounded-md border border-line bg-canvas p-2">
             {["1", "2", "5", "10", "15"].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>

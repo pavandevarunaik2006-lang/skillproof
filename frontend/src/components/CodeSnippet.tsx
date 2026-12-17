@@ -22,8 +22,8 @@ export function CodeSnippet({
     : `${filePath}, lines ${firstLine} to ${firstLine + lines.length - 1}`;
 
   return (
-    <figure className="overflow-hidden rounded-md border border-glass-border bg-bg">
-      <figcaption className="border-b border-glass-border px-4 py-2 font-mono text-xs text-muted">{filePath}</figcaption>
+    <figure className="overflow-hidden rounded-sm border border-line bg-surface">
+      <figcaption className="border-b border-line px-4 py-2 font-mono text-xs text-muted">{filePath}</figcaption>
       <pre aria-label={label} tabIndex={0} className="max-h-96 overflow-auto py-2 font-mono text-[0.8125rem] leading-6">
         <code>
           {lines.map((line, i) => {
@@ -34,14 +34,14 @@ export function CodeSnippet({
                 className={cx(
                   "flex border-l-2 pr-4",
                   marked(n)
-                    ? "border-cyan bg-[color-mix(in_srgb,var(--sp-cyan)_10%,transparent)]"
+                    ? "border-highlight bg-[color-mix(in_srgb,var(--sp-highlight)_45%,transparent)]"
                     : "border-transparent",
                 )}
               >
                 <span aria-hidden="true" className="w-12 shrink-0 pr-3 text-right text-faint select-none">
                   {n}
                 </span>
-                <span className="whitespace-pre text-text">{line || " "}</span>
+                <span className="whitespace-pre text-ink">{line || " "}</span>
               </span>
             );
           })}

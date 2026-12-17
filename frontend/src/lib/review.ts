@@ -38,7 +38,8 @@ export interface VerdictView {
 export interface ObservationView {
   kind: ObservationKind;
   score: number;
-  sourceId: number | null;
+  /** Absent or null when there is no source, such as code evidence that was not found. */
+  sourceId?: number | null;
 }
 
 export interface AnswerLine {

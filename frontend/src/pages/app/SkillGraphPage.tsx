@@ -10,7 +10,7 @@ const STATE_TOKEN: Record<string, string> = {
   SUPPORTED: "--sp-supported",
   WEAK: "--sp-weak",
   INSUFFICIENT: "--sp-insufficient",
-  NOT_ASSESSED: "--sp-cyan",
+  NOT_ASSESSED: "--sp-accent",
   NONE: "--sp-surface-2",
 };
 
@@ -59,7 +59,7 @@ function Legend({ graph, student }: { graph: SkillGraph; student: boolean }) {
     <ul aria-label="Legend" className="flex flex-wrap gap-3 text-sm">
       {Object.keys(STATE_TOKEN).map((key) => (
         <li key={key} className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-block size-3 rounded-full border border-glass-border" style={{ background: `var(${STATE_TOKEN[key]})` }} />
+          <span aria-hidden="true" className="inline-block size-3 rounded-full border border-line" style={{ background: `var(${STATE_TOKEN[key]})` }} />
           {NODE_STATE_TEXT[key]} ({counts[key] ?? 0})
         </li>
       ))}
@@ -95,7 +95,7 @@ function GraphCanvas({ graph }: { graph: SkillGraph }) {
               style: {
                 label: "data(label)",
                 "font-size": 9,
-                color: token("--sp-text"),
+                color: token("--sp-ink"),
                 "text-valign": "bottom",
                 "text-margin-y": 3,
                 "text-wrap": "wrap",
@@ -105,7 +105,7 @@ function GraphCanvas({ graph }: { graph: SkillGraph }) {
                 width: 16,
                 height: 16,
                 "border-width": 1,
-                "border-color": token("--sp-glass-border"),
+                "border-color": token("--sp-line-strong"),
                 "background-color": (node: { data: (key: string) => string }) => token(STATE_TOKEN[node.data("state")]),
               },
             },
@@ -113,8 +113,8 @@ function GraphCanvas({ graph }: { graph: SkillGraph }) {
               selector: "edge",
               style: {
                 width: 1,
-                "line-color": token("--sp-text-faint"),
-                "target-arrow-color": token("--sp-text-faint"),
+                "line-color": token("--sp-ink-faint"),
+                "target-arrow-color": token("--sp-ink-faint"),
                 "target-arrow-shape": "triangle",
                 "curve-style": "bezier",
                 opacity: 0.6,
@@ -145,7 +145,7 @@ function GraphCanvas({ graph }: { graph: SkillGraph }) {
       ref={container}
       role="img"
       aria-label="Skill graph drawing. The same skills and links are listed below."
-      className="h-[36rem] w-full rounded-lg border border-glass-border bg-surface"
+      className="h-[36rem] w-full rounded-md border border-line bg-surface"
     />
   );
 }
