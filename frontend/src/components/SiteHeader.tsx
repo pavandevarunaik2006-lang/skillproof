@@ -36,8 +36,8 @@ export function SiteHeader({ marketing = false }: { marketing?: boolean }) {
         {marketing && (
           <nav aria-label="Sections" className="hidden gap-6 text-base text-muted md:flex">
             <a className="hover:text-ink" href="#how">How it works</a>
-            <a className="hover:text-ink" href="#card">The EvidenceCard</a>
-            <a className="hover:text-ink" href="#faculty">For faculty</a>
+            <a className="hover:text-ink" href="#features">Modules</a>
+            <a className="hover:text-ink" href="#different">Comparison</a>
             <a className="hover:text-ink" href="#privacy">Privacy</a>
           </nav>
         )}

@@ -32,18 +32,18 @@ export function Modal({ open, onClose, title, children, footer, className }: Mod
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cx(
-        "m-auto w-[min(92vw,32rem)] rounded-md border border-line bg-surface p-0 text-ink",
-        "backdrop:bg-black/60 backdrop:backdrop-blur-sm",
+        "m-auto w-[min(92vw,30rem)] rounded-md border border-line bg-surface p-0 text-ink shadow-overlay",
+        "backdrop:bg-black/40",
         className,
       )}
     >
-      <div className="p-6">
-        <h2 id={titleId} className="text-xl font-bold">
+      <div className="p-5">
+        <h2 id={titleId} className="text-lg font-semibold">
           {title}
         </h2>
-        <div className="mt-3 text-muted">{children}</div>
+        <div className="mt-2 text-base text-muted">{children}</div>
       </div>
-      {footer && <div className="flex justify-end gap-3 border-t border-line px-6 py-4">{footer}</div>}
+      {footer && <div className="flex justify-end gap-2 border-t border-line bg-surface-2 px-5 py-3">{footer}</div>}
     </dialog>
   );
 }

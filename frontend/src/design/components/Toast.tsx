@@ -13,9 +13,9 @@ interface ToastItem {
 const ToastContext = createContext<((message: string, tone?: ToastTone) => void) | null>(null);
 
 const toneClass: Record<ToastTone, string> = {
-  info: "border-line",
-  success: "border-[color-mix(in_srgb,var(--sp-supported)_50%,transparent)]",
-  error: "border-[color-mix(in_srgb,var(--sp-danger)_50%,transparent)]",
+  info: "border-l-line-strong",
+  success: "border-l-supported",
+  error: "border-l-danger",
 };
 
 /** Polite live region: screen readers announce toasts without stealing focus. */
@@ -44,7 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
               transition={calmTransition}
-              className={cx("pointer-events-auto rounded-md border bg-surface px-4 py-3 text-sm text-ink", toneClass[t.tone])}
+              className={cx("pointer-events-auto rounded-sm border border-l-4 border-line bg-surface px-4 py-3 text-base text-ink shadow-overlay", toneClass[t.tone])}
             >
               {t.message}
             </motion.div>

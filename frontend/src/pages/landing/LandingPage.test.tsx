@@ -17,7 +17,7 @@ function renderLanding() {
   );
 }
 
-describe("LandingPage without WebGL (jsdom has none)", () => {
+describe("LandingPage", () => {
   it("still shows every section as real text", () => {
     renderLanding();
 
@@ -27,11 +27,18 @@ describe("LandingPage without WebGL (jsdom has none)", () => {
     }
   });
 
-  it("gives the 3D hero a text equivalent and renders no canvas", () => {
+  it("shows the product in the hero, labelled as sample data, with no canvas", () => {
     const { container } = renderLanding();
 
-    expect(screen.getByText(/rotating constellation of glowing skill nodes/i)).toBeInTheDocument();
+    const example = screen.getByRole("figure", { name: /^Example EvidenceCard/ });
+    expect(example).toHaveTextContent("Sample data, not a real student");
+    expect(screen.getByRole("img", { name: /Estimate 0.83, 90% interval 0.66 to 0.94, threshold 0.60/ })).toBeInTheDocument();
     expect(container.querySelector("canvas")).toBeNull();
+  });
+
+  it("names a source next to every figure", () => {
+    renderLanding();
+    expect(screen.getAllByText(/^Source: /)).toHaveLength(3);
   });
 
   it("has a keyboard skip link to the main content", () => {

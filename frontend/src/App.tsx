@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
+import LandingPage from "./pages/landing/LandingPage";
 
 // The landing page is in the main bundle (first paint); everything else loads on demand.
-const LandingPage = lazy(() => import("./pages/landing/LandingPage")); // TEMP lazy until the landing rewrite
 const DesignGuidePage = lazy(() => import("./pages/DesignGuidePage"));
 const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
 const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));

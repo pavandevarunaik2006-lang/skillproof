@@ -36,7 +36,7 @@ export default function SignUpPage() {
       title="Create a student account"
       intro={
         <>
-          Already registered? <Link to="/signin" className="text-accent underline-offset-4 hover:underline">Sign in</Link>.
+          Already registered? <Link to="/signin" className="sp-link">Sign in</Link>.
           Faculty accounts are created by the department admin.
         </>
       }

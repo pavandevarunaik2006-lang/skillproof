@@ -51,7 +51,7 @@ Developer commands (tests, running services one at a time) are in [CLAUDE.md](CL
 
 | Part | Technology |
 | --- | --- |
-| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query; React Three Fiber, drei, postprocessing, Motion, GSAP, Lenis |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS v4, React Router, TanStack Query, Cytoscape.js, Motion (toasts), Lucide icons; IBM Plex and Source Serif type |
 | Backend | Java 21, Spring Boot 3.5, Spring Security (JWT), Spring Data JPA, Flyway, MySQL 8 |
 | AI service | Python 3.11, FastAPI, Pydantic v2; LLM behind an `LLMClient` adapter |
 | Sandbox | Docker containers with no network, 1 CPU, 512 MB, 30 s |

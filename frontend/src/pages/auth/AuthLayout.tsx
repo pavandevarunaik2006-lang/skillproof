@@ -1,20 +1,18 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { SiteHeader } from "../../components/SiteHeader";
-import { Card, ErrorNote, Input, Label } from "../../design";
+import { Card, ErrorNote, Input, Label, cx } from "../../design";
 
-/** Calm layout for account screens: no 3D, minimal motion. */
-export function AuthLayout({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+/** Calm layout for account screens: one column, no motion. `wide` for reading (consent). */
+export function AuthLayout({ title, intro, wide = false, children }: { title: string; intro?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <>
+    <div className="min-h-dvh bg-canvas">
       <SiteHeader />
-      <main id="main" className="mx-auto grid min-h-[calc(100dvh-4rem)] max-w-md place-items-center px-5 py-12">
-        <Card className="w-full p-8">
-          <h1 className="text-2xl font-bold">{title}</h1>
-          {intro && <div className="mt-2 text-sm text-muted">{intro}</div>}
-          <div className="mt-6">{children}</div>
-        </Card>
+      <main id="main" className={cx("mx-auto px-5 py-12 sm:py-16", wide ? "max-w-2xl" : "max-w-md")}>
+        <h1 className="font-serif text-[length:var(--sp-text-2xl)] leading-tight font-semibold">{title}</h1>
+        {intro && <div className="mt-2 text-base text-muted">{intro}</div>}
+        <Card className="mt-6 p-6 sm:p-8">{children}</Card>
       </main>
-    </>
+    </div>
   );
 }
 
