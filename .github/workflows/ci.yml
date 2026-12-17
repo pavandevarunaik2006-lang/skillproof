@@ -18,7 +18,27 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: chmod +x mvnw && ./mvnw -B verify
+      - run: |
+          set -o pipefail
+          chmod +x mvnw && ./mvnw -B verify 2>&1 | tee maven.log
+      # On failure, show each failing test (and Maven's error lines) as an annotation on the run page.
+      - name: Report failing tests
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for f in target/surefire-reports/TEST-*.xml; do
+            python3 - "$f" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          for case in ET.parse(sys.argv[1]).getroot().iter("testcase"):
+              for kind in ("failure", "error"):
+                  for problem in case.findall(kind):
+                      text = " ".join(((problem.get("message") or "") + " " + (problem.text or "")).split())[:900]
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{kind}: {text}")
+          PY
+          done
+          grep -E "^\[ERROR\]" maven.log | grep -vE "^\[ERROR\] *$|Help 1|-> \[Help|re-run Maven|full stack trace|please read the following" | head -15 | while IFS= read -r line; do
+            echo "::error title=Maven::${line:0:900}"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
