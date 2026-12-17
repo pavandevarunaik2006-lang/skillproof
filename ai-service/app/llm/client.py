@@ -19,6 +19,7 @@ class Purpose(StrEnum):
     VIVA_GRADE = "viva_grade"
     EXPLAIN = "explain"
     MODIFY_TASK = "modify_task"
+    CHALLENGE = "challenge"
 
 
 class LLMCallRecord(BaseModel):
