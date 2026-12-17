@@ -1,15 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router";
-import { AppLayout, Section, errorText } from "../../components/AppLayout";
+import { useParams } from "react-router";
+import { AppLayout, errorText } from "../../components/AppLayout";
 import { CodeSnippet } from "../../components/CodeSnippet";
-import { Badge, Button, ButtonLink } from "../../design";
+import { Badge, Button, ButtonLink, Loading, Notice, Panel, Textarea, cx } from "../../design";
 import { RUBRIC, useViva, useVivaMutations, type AnswerResult, type CurrentQuestion, type ModifyView, type VivaView } from "../../lib/viva";
 import { useScrollToHash } from "../../lib/useScrollToHash";
 import { FormError } from "../auth/AuthLayout";
 
 /**
- * FR-CV-1..5. A calm screen by design: no 3D, no animation, a plain-text timer. The student
- * answers one question at a time, then may try the modify task, then sees feedback.
+ * FR-CV-1..5. An exam screen by design: no sidebar, no 3D, no animation, a plain-text timer. The
+ * student answers one question at a time beside the code it is about, then may try the modify
+ * task, then sees feedback.
  */
 export default function VivaPage() {
   const sessionId = Number(useParams().id);
@@ -20,25 +21,29 @@ export default function VivaPage() {
   return (
     <AppLayout
       studentOnly
+      focus
+      width="wide"
       title={view ? `CodeViva: ${view.skillName}` : "CodeViva"}
+      crumbs={
+        view
+          ? [{ label: "Claims", to: "/app/claims" }, { label: view.skillName, to: `/app/claims/${view.claimId}` }, { label: `Viva #${view.id}` }]
+          : [{ label: "CodeViva" }]
+      }
       intro={
         view && (
-          <span className="flex flex-wrap items-center gap-3">
-            <Link to={`/app/claims/${view.claimId}`} className="text-accent underline-offset-4 hover:underline">
-              ← Back to the claim
-            </Link>
-            <span className="text-sm text-muted">Viva #{view.id}</span>
+          <span className="flex flex-wrap items-center gap-2">
             {view.mode === "PRACTICE" ? (
               <Badge tone="accent">Practice: does not affect your verdict</Badge>
             ) : (
               <Badge>Assessed</Badge>
             )}
+            <span className="text-sm">Viva #{view.id}. Tell faculty this number if you need more time.</span>
           </span>
         )
       }
     >
       {viva.error && <FormError message={errorText(viva.error)} />}
-      {viva.isLoading && <p className="text-muted">Loading…</p>}
+      {viva.isLoading && <Loading />}
       {view && <VivaBody view={view} />}
     </AppLayout>
   );
@@ -47,21 +52,51 @@ export default function VivaPage() {
 function VivaBody({ view }: { view: VivaView }) {
   if (view.status === "PREPARING") {
     return (
-      <Section title="Preparing your viva" description="Reading your code and writing questions about it. This usually takes under a minute.">
+      <Panel title="Preparing your viva" description="Reading your code and writing questions about it. This usually takes under a minute.">
         <p role="status" className="text-muted">Preparing…</p>
-      </Section>
+      </Panel>
     );
   }
   if (view.status === "FAILED") {
     return (
-      <Section title="This viva could not be prepared" description={view.error ?? "Try again later."}>
+      <Panel title="This viva could not be prepared" description={view.error ?? "Try again later."}>
         <ButtonLink to={`/app/claims/${view.claimId}`} variant="secondary">Back to the claim</ButtonLink>
-      </Section>
+      </Panel>
     );
   }
   if (view.status === "FINISHED") return <Results view={view} />;
-  if (view.current) return <QuestionStep key={view.current.id} view={view} question={view.current} />;
-  return <ModifyStep view={view} />;
+  return (
+    <>
+      <Steps view={view} />
+      {view.current ? <QuestionStep key={view.current.id} view={view} question={view.current} /> : <ModifyStep view={view} />}
+    </>
+  );
+}
+
+/** Where the student is: each question, then the modify task. Static; nothing moves. */
+function Steps({ view }: { view: VivaView }) {
+  const at = view.current ? view.current.position : view.questionCount + 1;
+  const labels = [...Array.from({ length: view.questionCount }, (_, i) => `Question ${i + 1}`), "Modify task"];
+  return (
+    <ol aria-label="Viva progress" className="flex gap-1">
+      {labels.map((label, i) => {
+        const step = i + 1;
+        const state = step < at ? "done" : step === at ? "current" : "todo";
+        return (
+          <li key={label} className="min-w-0 flex-1">
+            <span
+              aria-hidden="true"
+              className={cx("block h-1 rounded-full", state === "todo" ? "bg-line-strong/60" : state === "current" ? "bg-accent" : "bg-ink/40")}
+            />
+            <span className={cx("mt-1.5 block truncate text-xs", state === "current" ? "font-medium text-ink" : "text-muted")}>
+              {label}
+              <span className="sr-only">{state === "done" ? " (done)" : state === "current" ? " (current)" : ""}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
 // ------------------------------------------------------------------ questions (FR-CV-2)
@@ -95,40 +130,53 @@ function QuestionStep({ view, question }: { view: VivaView; question: CurrentQue
   };
 
   return (
-    <Section
-      title={`Question ${question.position} of ${view.questionCount}`}
-      description={`About ${question.filePath}, lines ${question.lineStart}–${question.lineEnd}. Answer in your own words; ${Math.round(question.timeLimitS / 60)} minutes per question.`}
-      actions={<Timer left={left} />}
-    >
-      <div className="space-y-5">
-        {question.snippet && (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="min-w-0 lg:sticky lg:top-6">
+        {question.snippet ? (
           <CodeSnippet
             code={question.snippet}
             firstLine={question.snippetStart}
             highlight={[question.lineStart, question.lineEnd]}
             filePath={question.filePath}
+            tall
           />
+        ) : (
+          <Notice>The code for this question is no longer available. Answer from what you remember of {question.filePath}.</Notice>
         )}
+      </div>
+      <Panel
+        title={`Question ${question.position} of ${view.questionCount}`}
+        description={
+          <>
+            About <span className="font-mono">{question.filePath}</span>, lines {question.lineStart}–{question.lineEnd} (marked).
+            Answer in your own words; {Math.round(question.timeLimitS / 60)} minutes per question.
+          </>
+        }
+        actions={<Timer left={left} />}
+      >
         <form onSubmit={onSubmit} className="space-y-3">
-          <label htmlFor="viva-answer" className="block text-base font-medium text-ink">{question.text}</label>
-          <textarea
+          <label htmlFor="viva-answer" className="block text-md leading-relaxed font-medium">{question.text}</label>
+          <Textarea
             id="viva-answer"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={8}
+            rows={10}
             maxLength={10000}
-            className="block w-full rounded-md border border-line bg-canvas p-3 text-ink focus:border-accent focus:outline-none"
+            className="text-md"
           />
           {left === 0 && (
-            <p className="text-sm text-muted">Time is up. You can still submit; the answer will be marked as late.</p>
+            <p className="text-sm text-weak">Time is up. You can still submit; the answer will be marked as late.</p>
           )}
           <FormError message={answer.error ? errorText(answer.error) : null} />
-          <Button type="submit" disabled={answer.isPending}>
-            {answer.isPending ? "Saving…" : question.position === view.questionCount ? "Submit last answer" : "Submit answer"}
-          </Button>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-muted tabular">{text.length} / 10000</span>
+            <Button type="submit" disabled={answer.isPending}>
+              {answer.isPending ? "Saving…" : question.position === view.questionCount ? "Submit last answer" : "Submit answer"}
+            </Button>
+          </div>
         </form>
-      </div>
-    </Section>
+      </Panel>
+    </div>
   );
 }
 
@@ -137,7 +185,7 @@ function Timer({ left }: { left: number }) {
   const announce = left === 60 ? "One minute left." : left === 0 ? "Time is up." : "";
   return (
     <div className="text-right">
-      <p className="font-mono text-2xl tabular-nums text-ink" aria-hidden="true">{formatClock(left)}</p>
+      <p className={cx("font-mono text-xl tabular", left <= 60 ? "text-weak" : "text-ink")} aria-hidden="true">{formatClock(left)}</p>
       <p className="text-xs text-muted">{left > 0 ? "left" : "time is up"}</p>
       <span className="sr-only" aria-live="polite">{announce}</span>
     </div>
@@ -154,8 +202,8 @@ function ModifyStep({ view }: { view: VivaView }) {
   const busy = task?.status === "RUNNING" || task?.status === "PREPARING";
 
   return (
-    <>
-      <Section title="Modify task" description="One small change to your own code, checked by hidden tests that run with no network.">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <Panel title="Modify task" description="One small change to your own code, checked by hidden tests that run with no network.">
         {!task || task.status === "PREPARING" ? (
           <p role="status" className="text-muted">The modify task is still being prepared…</p>
         ) : task.status === "UNAVAILABLE" ? (
@@ -165,7 +213,7 @@ function ModifyStep({ view }: { view: VivaView }) {
           </p>
         ) : (
           <div className="space-y-4">
-            <p className="max-w-3xl text-ink">{task.instruction}</p>
+            <p className="max-w-3xl text-md">{task.instruction}</p>
             {(task.status === "READY" || task.status === "RUNNING") && (
               <form
                 onSubmit={(e) => {
@@ -177,13 +225,13 @@ function ModifyStep({ view }: { view: VivaView }) {
                 <label htmlFor="modify-code" className="block text-sm font-medium">
                   {task.filePath}: edit the whole file
                 </label>
-                <textarea
+                <Textarea
                   id="modify-code"
                   value={draft}
                   onChange={(e) => setContent(e.target.value)}
-                  rows={18}
+                  rows={20}
                   spellCheck={false}
-                  className="block w-full rounded-md border border-line bg-canvas p-3 font-mono text-[0.8125rem] leading-6 text-ink focus:border-accent focus:outline-none"
+                  className="font-mono text-sm leading-6"
                 />
                 <FormError message={modify.error ? errorText(modify.error) : null} />
                 <Button type="submit" disabled={busy || modify.isPending}>
@@ -199,14 +247,14 @@ function ModifyStep({ view }: { view: VivaView }) {
             )}
           </div>
         )}
-      </Section>
-      <Section title="Finish the viva" description="Your answers are graded one by one. You will see feedback for each answer once you finish.">
+      </Panel>
+      <Panel title="Finish the viva" description="Your answers are graded one by one. You will see feedback for each answer once you finish.">
         <FormError message={finish.error ? errorText(finish.error) : null} />
-        <Button onClick={() => finish.mutate()} disabled={finish.isPending || task?.status === "RUNNING"}>
+        <Button className="w-full" onClick={() => finish.mutate()} disabled={finish.isPending || task?.status === "RUNNING"}>
           {finish.isPending ? "Finishing…" : "Finish viva"}
         </Button>
-      </Section>
-    </>
+      </Panel>
+    </div>
   );
 }
 
@@ -221,7 +269,7 @@ function RunResult({ task, mode }: { task: ModifyView; mode: string }) {
       {mode === "PRACTICE" && task.output && (
         <details>
           <summary className="cursor-pointer text-sm text-accent">Test output</summary>
-          <pre className="mt-2 max-h-72 overflow-auto rounded-md border border-line bg-canvas p-3 font-mono text-xs whitespace-pre-wrap">
+          <pre className="mt-2 max-h-72 overflow-auto rounded-sm border border-line bg-surface-2 p-3 font-mono text-xs whitespace-pre-wrap">
             {task.output}
           </pre>
         </details>
@@ -235,19 +283,19 @@ function RunResult({ task, mode }: { task: ModifyView; mode: string }) {
 function Results({ view }: { view: VivaView }) {
   return (
     <>
-      <Section
+      <Panel
         title="Feedback on each answer"
-        description="Each answer is scored 0–3 against the rubric. The highlighted quote is the part of your answer the grader relied on."
+        description="Each answer is scored 0–3 against the rubric. The highlighted words are the part of your answer the grader relied on."
       >
-        <ol className="space-y-6">
+        <ol className="divide-y divide-line">
           {view.results.map((r) => (
             <ResultItem key={r.questionId} result={r} />
           ))}
         </ol>
-      </Section>
+      </Panel>
       {view.modify && (
         <div id="modify-result">
-          <Section title="Modify task">
+          <Panel title="Modify task">
             {view.modify.status === "DONE" ? (
               <RunResult task={view.modify} mode={view.mode} />
             ) : view.modify.status === "UNAVAILABLE" ? (
@@ -255,7 +303,7 @@ function Results({ view }: { view: VivaView }) {
             ) : (
               <p className="text-muted">Not attempted.</p>
             )}
-          </Section>
+          </Panel>
         </div>
       )}
       <ButtonLink to={`/app/claims/${view.claimId}`} variant="secondary">Back to the claim</ButtonLink>
@@ -263,32 +311,48 @@ function Results({ view }: { view: VivaView }) {
   );
 }
 
-function ResultItem({ result }: { result: AnswerResult }) {
+/** The answer with the grader's quote highlighted where it occurs (the grader quotes it exactly, F3). */
+function AnswerWithQuote({ answer, quote }: { answer: string; quote: string | null }) {
+  const at = quote ? answer.indexOf(quote) : -1;
+  if (!quote || at < 0) return <>{answer}</>;
   return (
-    <li id={`answer-${result.position}`} className="space-y-2 border-b border-line pb-6 last:border-0 last:pb-0">
-      <p className="font-medium text-ink">
-        {result.position}. {result.question}
-      </p>
-      <p className="font-mono text-xs text-muted">
-        {result.filePath}:{result.lineStart}–{result.lineEnd}
-      </p>
-      <blockquote className="rounded-md border border-line bg-canvas p-3 text-sm whitespace-pre-wrap text-ink">
-        {result.answer || <span className="text-muted">No answer given.</span>}
-      </blockquote>
-      <div className="flex flex-wrap items-center gap-2">
+    <>
+      {answer.slice(0, at)}
+      <mark className="sp-mark">{quote}</mark>
+      {answer.slice(at + quote.length)}
+    </>
+  );
+}
+
+function ResultItem({ result }: { result: AnswerResult }) {
+  const graded = result.gradeStatus === "GRADED";
+  return (
+    <li id={`answer-${result.position}`} className="grid scroll-mt-20 gap-4 py-5 first:pt-0 last:pb-0 md:grid-cols-[1fr_14rem]">
+      <div className="min-w-0 space-y-2">
+        <p className="font-medium">
+          {result.position}. {result.question}
+        </p>
+        <p className="font-mono text-xs text-muted">
+          {result.filePath}:{result.lineStart}–{result.lineEnd}
+        </p>
+        <blockquote className="rounded-sm border-l-2 border-line-strong bg-surface-2 px-3 py-2 text-base whitespace-pre-wrap">
+          {result.answer ? (
+            <AnswerWithQuote answer={result.answer} quote={graded ? result.quote : null} />
+          ) : (
+            <span className="text-muted">No answer given.</span>
+          )}
+        </blockquote>
+        {graded && result.quote && !result.answer?.includes(result.quote) && (
+          <p className="text-sm text-muted">
+            Relied on: <mark className="sp-mark">{result.quote}</mark>
+          </p>
+        )}
+        {graded && result.rationale && <p className="text-sm text-muted">{result.rationale}</p>}
+      </div>
+      <div className="flex flex-wrap content-start gap-2 md:flex-col md:items-start">
         <Grade result={result} />
         {result.late && <Badge tone="weak">Submitted after the time limit</Badge>}
       </div>
-      {result.gradeStatus === "GRADED" && (
-        <>
-          {result.quote && (
-            <p className="text-sm text-muted">
-              Relied on: <mark className="sp-mark">{result.quote}</mark>
-            </p>
-          )}
-          {result.rationale && <p className="text-sm text-muted">{result.rationale}</p>}
-        </>
-      )}
     </li>
   );
 }

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { AppLayout, Section, errorText } from "../../components/AppLayout";
-import { Badge, Button, Card, Modal, useToast } from "../../design";
+import { Copy, ExternalLink } from "lucide-react";
+import { AppLayout, errorText } from "../../components/AppLayout";
+import { Badge, Button, ChoiceRow, EmptyState, Modal, Panel, useToast } from "../../design";
 import {
   BADGE_STATUS_TEXT,
   RECHECK_TEXT,
@@ -27,9 +28,9 @@ export default function BadgesPage() {
       title="LiveProof badges"
       intro="A badge is a public link to a summary of your evidence for one Supported skill. It never shows your code, file names or email."
     >
-      <NewBadge badges={badges.data ?? []} />
       {badges.error && <FormError message={errorText(badges.error)} />}
       {badges.data?.map((badge) => <BadgeCard key={badge.id} badge={badge} />)}
+      <NewBadge badges={badges.data ?? []} />
     </AppLayout>
   );
 }
@@ -44,9 +45,11 @@ function NewBadge({ badges }: { badges: MyBadge[] }) {
   const supported = (graph.data?.nodes ?? []).filter((n) => n.state === "SUPPORTED" && n.claimId && !withBadge.has(n.claimId));
 
   return (
-    <Section title="New badge" description="Badges can be made only for skills whose EvidenceCard shows Supported.">
+    <Panel title="New badge" description="Badges can be made only for skills whose EvidenceCard shows Supported.">
       {supported.length === 0 ? (
-        <p className="text-muted">No Supported skill without a badge right now.</p>
+        <EmptyState title="No Supported skill without a badge right now" className="px-0 py-2">
+          When an EvidenceCard shows Supported, you can publish a badge for it here.
+        </EmptyState>
       ) : (
         <form
           className="space-y-4"
@@ -58,12 +61,11 @@ function NewBadge({ badges }: { badges: MyBadge[] }) {
         >
           <fieldset>
             <legend className="text-sm font-medium">Skill</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
               {supported.map((n) => (
-                <label key={n.id} className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm has-[:checked]:border-accent">
-                  <input type="radio" name="badge-skill" checked={claimId === n.claimId} onChange={() => setClaimId(n.claimId)} />
+                <ChoiceRow key={n.id} type="radio" name="badge-skill" checked={claimId === n.claimId} onChange={() => setClaimId(n.claimId)}>
                   {n.name}
-                </label>
+                </ChoiceRow>
               ))}
             </div>
           </fieldset>
@@ -79,7 +81,7 @@ function NewBadge({ badges }: { badges: MyBadge[] }) {
           <Button type="submit" disabled={!claimId || create.isPending}>Publish badge</Button>
         </form>
       )}
-    </Section>
+    </Panel>
   );
 }
 
@@ -92,37 +94,43 @@ function BadgeCard({ badge }: { badge: MyBadge }) {
   const closed = badge.requests.filter((r) => r.status === "DECLINED" || r.status === "COMPLETED");
 
   return (
-    <Section
+    <Panel
       title={badge.skillName}
       description={
-        <>
+        <span className="flex flex-wrap items-center gap-2">
           <Badge tone={badge.status === "RE_VERIFIED" || badge.status === "ACTIVE" ? "supported" : "neutral"}>
             {BADGE_STATUS_TEXT[badge.status]}
           </Badge>
-          {!badge.stillCurrent && <span className="ml-2 text-sm">Your EvidenceCard has changed since this badge was made.</span>}
-        </>
+          <span>Issued {new Date(badge.issuedAt).toLocaleDateString()}</span>
+          {!badge.stillCurrent && <span>Your EvidenceCard has changed since this badge was made.</span>}
+        </span>
       }
-      actions={<Button variant="ghost" onClick={() => setConfirm(true)}>Delete badge</Button>}
+      actions={<Button variant="danger" size="sm" onClick={() => setConfirm(true)}>Delete badge</Button>}
     >
-      <p className="text-sm">
-        Public link:{" "}
-        <Link to={`/badge/${badge.slug}`} className="break-all font-mono text-accent underline">{url}</Link>
-      </p>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-2"
-        onClick={() => navigator.clipboard?.writeText(url).then(() => toast("Link copied.", "success"))}
-      >
-        Copy link
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 truncate rounded-sm border border-line bg-surface-2 px-3 py-1.5 font-mono text-sm" title={url}>{url}</span>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Copy aria-hidden="true" />}
+          onClick={() => navigator.clipboard?.writeText(url).then(() => toast("Link copied.", "success"))}
+        >
+          Copy link
+        </Button>
+        <Link to={`/badge/${badge.slug}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm px-3 text-sm font-medium text-accent hover:bg-surface-2">
+          <ExternalLink aria-hidden="true" className="size-4" />
+          View public page
+        </Link>
+      </div>
 
-      <h3 className="mt-6 text-sm font-bold">Re-check requests</h3>
-      {open.length === 0 && closed.length === 0 && <p className="mt-1 text-sm text-muted">None yet.</p>}
+      <h3 className="mt-6 text-base font-semibold">Re-check requests</h3>
+      {open.length === 0 && closed.length === 0 && (
+        <p className="mt-1 text-sm text-muted">None yet. People who open the link can ask you to take a short new viva.</p>
+      )}
       <ul className="mt-2 space-y-2">
         {open.map((r) => <OpenRequest key={r.id} request={r} />)}
         {closed.map((r) => (
-          <li key={r.id} className="text-sm text-muted">
+          <li key={r.id} className="border-t border-line pt-2 text-sm text-muted">
             {new Date(r.requestedAt).toLocaleDateString()}: {r.result ? RECHECK_TEXT[r.result] : r.status}
             {r.requesterEmail && <> (asked by {r.requesterEmail})</>}
           </li>
@@ -144,7 +152,7 @@ function BadgeCard({ badge }: { badge: MyBadge }) {
       >
         <p>The public link will stop working and its re-check history is removed. Your EvidenceCard is not changed.</p>
       </Modal>
-    </Section>
+    </Panel>
   );
 }
 
@@ -155,23 +163,21 @@ function OpenRequest({ request }: { request: RequestView }) {
 
   if (request.status === "ACCEPTED") {
     return (
-      <li>
-        <Card className="p-4 text-sm">
-          Accepted. {request.sessionId && <Link to={`/app/viva/${request.sessionId}`} className="text-accent underline">Open the re-check viva</Link>}
-        </Card>
+      <li className="rounded-sm border border-line bg-surface-2 p-3 text-sm">
+        Accepted. {request.sessionId && <Link to={`/app/viva/${request.sessionId}`} className="sp-link">Open the re-check viva</Link>}
       </li>
     );
   }
   return (
     <li>
-      <Card className="space-y-3 p-4 text-sm">
+      <div className="space-y-3 rounded-sm border border-accent/40 bg-accent-soft p-3 text-base">
         <p>
           <strong>{request.requesterEmail ?? "Someone"}</strong> asked on {new Date(request.requestedAt).toLocaleDateString()} for
           a re-check: a short new viva (about 3 questions and one small code change, 5 to 7 minutes). The result is shown on
           the badge as re-verified or not re-verified. It never changes your EvidenceCard.
         </p>
         <FormError message={error ? errorText(error) : null} />
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <Button
             size="sm"
             disabled={accept.isPending || decline.isPending}
@@ -179,11 +185,11 @@ function OpenRequest({ request }: { request: RequestView }) {
           >
             Accept and start
           </Button>
-          <Button size="sm" variant="ghost" disabled={accept.isPending || decline.isPending} onClick={() => decline.mutate(request.id)}>
+          <Button size="sm" variant="secondary" disabled={accept.isPending || decline.isPending} onClick={() => decline.mutate(request.id)}>
             Decline
           </Button>
         </div>
-      </Card>
+      </div>
     </li>
   );
 }

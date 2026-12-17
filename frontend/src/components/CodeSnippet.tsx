@@ -9,11 +9,14 @@ export function CodeSnippet({
   firstLine,
   highlight,
   filePath,
+  tall = false,
 }: {
   code: string;
   firstLine: number;
   highlight?: [number, number];
   filePath: string;
+  /** Use most of the viewport height (CodeViva, where the code is the main thing on screen). */
+  tall?: boolean;
 }) {
   const lines = code.split("\n");
   const marked = (n: number) => highlight && n >= highlight[0] && n <= highlight[1];
@@ -23,8 +26,8 @@ export function CodeSnippet({
 
   return (
     <figure className="overflow-hidden rounded-sm border border-line bg-surface">
-      <figcaption className="border-b border-line px-4 py-2 font-mono text-xs text-muted">{filePath}</figcaption>
-      <pre aria-label={label} tabIndex={0} className="max-h-96 overflow-auto py-2 font-mono text-[0.8125rem] leading-6">
+      <figcaption className="border-b border-line bg-surface-2 px-4 py-2 font-mono text-xs text-muted">{filePath}</figcaption>
+      <pre aria-label={label} tabIndex={0} className={cx("overflow-auto py-2 font-mono text-sm leading-6", tall ? "max-h-[calc(100dvh-14rem)]" : "max-h-96")}>
         <code>
           {lines.map((line, i) => {
             const n = firstLine + i;

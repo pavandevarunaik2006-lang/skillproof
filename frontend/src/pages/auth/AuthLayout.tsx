@@ -1,7 +1,6 @@
-import { ErrorNote } from "../../design";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { SiteHeader } from "../../components/SiteHeader";
-import { Card } from "../../design";
+import { Card, ErrorNote, Input, Label } from "../../design";
 
 /** Calm layout for account screens: no 3D, minimal motion. */
 export function AuthLayout({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
@@ -27,20 +26,8 @@ export function Field({
   const id = `field-${input.name}`;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
-        {label}
-      </label>
-      <input
-        id={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-1.5 block h-11 w-full rounded-md border border-line bg-canvas px-3 text-ink placeholder:text-faint focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-(--sp-focus)"
-        {...input}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-faint">
-          {hint}
-        </p>
-      )}
+      <Label htmlFor={id} hint={hint} hintId={`${id}-hint`}>{label}</Label>
+      <Input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className="mt-1" {...input} />
     </div>
   );
 }

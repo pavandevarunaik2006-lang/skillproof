@@ -1,11 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { AppLayout, Section, errorText } from "../../components/AppLayout";
-import { Badge, Button, Card } from "../../design";
+import { AppLayout, errorText } from "../../components/AppLayout";
+import { Badge, Button, EmptyState, Loading, Panel, Textarea } from "../../design";
 import { useChallenge, useSkillChallenges, useTaskBridgeMutations, type AttemptView } from "../../lib/m4";
 import { FormError } from "../auth/AuthLayout";
-
-const BACK = <Link to="/app/taskbridge" className="text-accent underline-offset-4 hover:underline">← TaskBridge</Link>;
 
 /** FR-TB-2: the practice challenges for one skill. Only challenges the sandbox checked are listed. */
 export function SkillChallengesPage() {
@@ -16,11 +14,15 @@ export function SkillChallengesPage() {
   const data = list.data;
 
   return (
-    <AppLayout studentOnly title={data ? `Practise ${data.skillName}` : "Practise"} intro={BACK}>
-      {list.isLoading && <p className="text-muted">Loading…</p>}
+    <AppLayout
+      studentOnly
+      title={data ? `Practise ${data.skillName}` : "Practise"}
+      crumbs={[{ label: "TaskBridge", to: "/app/taskbridge" }, { label: data ? data.skillName : "Practise" }]}
+    >
+      {list.isLoading && <Loading />}
       {list.error && <FormError message={errorText(list.error)} />}
       {data && (
-        <Section
+        <Panel
           title="Challenges"
           description="Each challenge is a small task with hidden tests. A challenge is shown only after the sandbox confirmed its tests fail on the starter code and pass on a working answer."
           actions={
@@ -42,16 +44,19 @@ export function SkillChallengesPage() {
             </p>
           )}
           {data.challenges.length === 0 && !data.generating && (
-            <p className="text-muted">No challenges yet. Ask for one above.</p>
+            <EmptyState title="No challenges yet" className="px-0">Ask for one with “New challenge”.</EmptyState>
           )}
-          <ul className="mt-3 space-y-2">
-            {data.challenges.map((c) => (
-              <li key={c.id}>
-                <Link to={`/app/taskbridge/challenges/${c.id}`} className="font-medium underline">{c.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
+          {data.challenges.length > 0 && (
+            <ul className="mt-1 divide-y divide-line border-y border-line">
+              {data.challenges.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <Link to={`/app/taskbridge/challenges/${c.id}`} className="sp-link font-medium">{c.title}</Link>
+                  <span className="text-sm text-muted">Tests checked in the sandbox</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       )}
     </AppLayout>
   );
@@ -75,30 +80,46 @@ export function ChallengePage() {
   return (
     <AppLayout
       studentOnly
+      width="wide"
       title={data ? data.title : "Challenge"}
-      intro={data ? <Link to={`/app/taskbridge/skills/${data.skillCode}?language=${data.language}`} className="text-accent underline-offset-4 hover:underline">← {data.skillName} challenges</Link> : BACK}
+      crumbs={[
+        { label: "TaskBridge", to: "/app/taskbridge" },
+        ...(data ? [{ label: data.skillName, to: `/app/taskbridge/skills/${data.skillCode}?language=${data.language}` }] : []),
+        { label: data ? data.title : "Challenge" },
+      ]}
     >
-      {challenge.isLoading && <p className="text-muted">Loading…</p>}
+      {challenge.isLoading && <Loading />}
       {challenge.error && <FormError message={errorText(challenge.error)} />}
       {data && (
-        <>
-          <Section title="Task">
-            <p className="whitespace-pre-line">{data.statement}</p>
-            <p className="mt-3 text-sm text-muted">Practice only: runs here never change your EvidenceCards.</p>
-          </Section>
-          <Section title="Your code">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <div className="min-w-0 space-y-6">
+            <Panel title="Task">
+              <p className="max-w-prose text-md whitespace-pre-line">{data.statement}</p>
+              <p className="mt-3 text-sm text-muted">Practice only: runs here never change your EvidenceCards.</p>
+            </Panel>
+            {data.attempts.length > 0 && (
+              <Panel title="Runs" flush>
+                <ol className="divide-y divide-line">
+                  {data.attempts.map((a) => (
+                    <AttemptLine key={a.id} attempt={a} />
+                  ))}
+                </ol>
+              </Panel>
+            )}
+          </div>
+          <Panel title="Your code">
             <form onSubmit={onSubmit} className="space-y-3">
-              <label htmlFor="challenge-code" className="block text-sm font-medium">{data.filePath}</label>
-              <textarea
+              <label htmlFor="challenge-code" className="block font-mono text-sm font-medium">{data.filePath}</label>
+              <Textarea
                 id="challenge-code"
                 value={draft}
                 onChange={(e) => setContent(e.target.value)}
-                rows={18}
+                rows={22}
                 spellCheck={false}
-                className="block w-full rounded-md border border-line bg-canvas p-3 font-mono text-[0.8125rem] leading-6 text-ink focus:border-accent focus:outline-none"
+                className="font-mono text-sm leading-6"
               />
               <FormError message={submitAttempt.error ? errorText(submitAttempt.error) : null} />
-              <div className="flex gap-3">
+              <div className="flex gap-2">
                 <Button type="submit" disabled={running || submitAttempt.isPending || !draft.trim()}>
                   {running ? "Running the tests…" : "Run hidden tests"}
                 </Button>
@@ -107,17 +128,8 @@ export function ChallengePage() {
                 )}
               </div>
             </form>
-          </Section>
-          {data.attempts.length > 0 && (
-            <Section title="Runs">
-              <ol className="space-y-3">
-                {data.attempts.map((a) => (
-                  <AttemptLine key={a.id} attempt={a} />
-                ))}
-              </ol>
-            </Section>
-          )}
-        </>
+          </Panel>
+        </div>
       )}
     </AppLayout>
   );
@@ -133,16 +145,14 @@ function AttemptLine({ attempt }: { attempt: AttemptView }) {
     else [label, tone] = ["Some hidden tests did not pass yet", "weak"];
   }
   return (
-    <li>
-      <Card className="p-4">
-        <p className="text-sm">
-          <Badge tone={tone}>{label}</Badge>
-          <span className="ml-2 text-faint">{when}</span>
-        </p>
-        {attempt.output && (
-          <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-canvas p-3 font-mono text-xs text-muted">{attempt.output}</pre>
-        )}
-      </Card>
+    <li className="px-4 py-3">
+      <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <Badge tone={tone}>{label}</Badge>
+        <span className="text-muted">{when}</span>
+      </p>
+      {attempt.output && (
+        <pre className="mt-2 max-h-64 overflow-auto rounded-sm bg-surface-2 p-3 font-mono text-xs whitespace-pre-wrap text-muted">{attempt.output}</pre>
+      )}
     </li>
   );
 }

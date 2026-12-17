@@ -72,7 +72,7 @@ describe("TaskBridge (FR-TB-1, FR-TB-2)", () => {
 
     await screen.findByText("Backend developer: 1 of 3 skills met");
     expect(screen.getByRole("link", { name: "Practise (2 ready)" })).toHaveAttribute("href", "/app/taskbridge/skills/sql?language=python");
-    expect(screen.getByText("Comes after: sql")).toBeInTheDocument();
+    expect(screen.getByText("Comes after: SQL")).toBeInTheDocument();
     expect(screen.getByText("Not enough evidence yet")).toBeInTheDocument();
     expect(screen.getByText("No practice task for this skill yet")).toBeInTheDocument();
     noIntentWords();
