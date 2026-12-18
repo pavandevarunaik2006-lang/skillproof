@@ -91,7 +91,7 @@ export function ChallengePage() {
       {challenge.isLoading && <Loading />}
       {challenge.error && <FormError message={errorText(challenge.error)} />}
       {data && (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div className="min-w-0 space-y-6">
             <Panel title="Task">
               <p className="max-w-prose text-md whitespace-pre-line">{data.statement}</p>

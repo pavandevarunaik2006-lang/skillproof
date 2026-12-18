@@ -56,7 +56,7 @@ export default function SkillGraphPage() {
       {graph.error && <ErrorNote message={errorText(graph.error)} />}
       {graph.data && (
         <>
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
             <Panel title="Map" description={student ? <Legend graph={graph.data} /> : "Arrows point from a skill to the skills that build on it."} flush>
               <GraphExplorer graph={graph.data} selected={selected} onSelect={setSelected} student={student} />
             </Panel>

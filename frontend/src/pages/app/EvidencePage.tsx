@@ -238,6 +238,7 @@ function DocumentsSection() {
   const [problem, setProblem] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [deleting, setDeleting] = useState<DocumentView | null>(null);
+  const [sent, setSent] = useState(0);
   const toast = useToast();
 
   const choose = (picked: File | undefined) => {
@@ -254,8 +255,9 @@ function DocumentsSection() {
       setProblem("Choose a PDF first.");
       return;
     }
+    setSent(0);
     upload.mutate(
-      { file, kind },
+      { file, kind, onProgress: setSent },
       {
         onSuccess: (doc) => {
           toast(`Uploaded ${doc.filename}: ${doc.pages} ${doc.pages === 1 ? "page" : "pages"} read.`, "success");
@@ -346,8 +348,25 @@ function DocumentsSection() {
           </Select>
         </div>
         <Button type="submit" icon={<Upload aria-hidden="true" />} disabled={upload.isPending || !file}>
-          {upload.isPending ? "Uploading and reading…" : "Upload"}
+          {!upload.isPending ? "Upload" : sent < 1 ? `Uploading ${Math.round(sent * 100)}%` : "Reading the PDF…"}
         </Button>
+        {upload.isPending && (
+          <div className="md:col-span-3">
+            <div
+              role="progressbar"
+              aria-label={sent < 1 ? "Upload progress" : "Reading the PDF"}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(sent * 100)}
+              className="h-1.5 overflow-hidden rounded-full bg-surface-2"
+            >
+              <div className="h-full rounded-full bg-accent transition-[width] duration-(--sp-dur-fast)" style={{ width: `${Math.round(sent * 100)}%` }} />
+            </div>
+            <p className="mt-1 text-sm text-muted">
+              {sent < 1 ? `Sending ${file?.name ?? "the file"}.` : "Sent. The server is extracting the text; this takes a few seconds."}
+            </p>
+          </div>
+        )}
         {problem && (
           <p id="upload-problem" role="alert" className="text-sm text-danger md:col-span-3">{problem}</p>
         )}

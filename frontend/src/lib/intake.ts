@@ -3,7 +3,7 @@
  * Shapes mirror the backend records in docs/API.md.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "./api";
+import { api, apiUpload } from "./api";
 
 export interface GitHubStatus {
   configured: boolean;
@@ -200,11 +200,11 @@ export function useIntakeMutations() {
       onSuccess: () => refresh("repos"),
     }),
     upload: useMutation({
-      mutationFn: ({ file, kind }: { file: File; kind: DocumentKind }) => {
+      mutationFn: ({ file, kind, onProgress }: { file: File; kind: DocumentKind; onProgress?: (fraction: number) => void }) => {
         const form = new FormData();
         form.append("file", file);
         form.append("kind", kind);
-        return api<DocumentView>("/uploads", { method: "POST", body: form });
+        return apiUpload<DocumentView>("/uploads", form, onProgress);
       },
       onSuccess: () => refresh("uploads"),
     }),

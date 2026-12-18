@@ -15,3 +15,4 @@ export { ToastProvider, useToast } from "./components/Toast";
 export { VerdictPill, verdictLabel, type VerdictState } from "./components/VerdictPill";
 export { cx } from "./cx";
 export { usePrefersReducedMotion } from "./useReducedMotion";
+export { useMediaQuery } from "./useMediaQuery";

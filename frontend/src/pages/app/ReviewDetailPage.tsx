@@ -57,7 +57,7 @@ function reviewLink(o: ObservationView): string | undefined {
 function ReviewBody({ detail, verdictId }: { detail: ReviewDetail; verdictId: number }) {
   const evidence = useEvidence(detail.card.claimId);
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0 space-y-6">
         {!detail.latest && (
           <Notice tone="weak">

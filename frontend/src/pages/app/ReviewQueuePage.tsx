@@ -84,7 +84,7 @@ export default function ReviewQueuePage() {
       intro="Cards the rules flagged (wide interval, conflicting signals, ungraded answers) and requests for review from students. Oldest first."
     >
       {queue.error && <ErrorNote message={errorText(queue.error)} />}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <Panel
           title="Waiting for review"
           flush

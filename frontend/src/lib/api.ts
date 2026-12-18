@@ -66,3 +66,33 @@ export interface ConsentStatus {
   scope: string;
   granted: boolean;
 }
+
+/**
+ * Multipart upload with real progress. fetch() cannot report upload progress, so this uses
+ * XMLHttpRequest; onProgress receives the fraction of bytes the browser has sent (0 to 1).
+ */
+export function apiUpload<T>(path: string, form: FormData, onProgress?: (fraction: number) => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/v1${path}`);
+    const token = tokenStore.get();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+    };
+    xhr.onerror = () => reject(new ApiError(0, undefined, "The upload did not reach the server. Check your connection and try again."));
+    xhr.onload = () => {
+      let body: Record<string, unknown> = {};
+      try {
+        body = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+      } catch {
+        body = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(body as T);
+      const type = typeof body.type === "string" ? body.type.split("/").pop() : undefined;
+      const message = (body.detail ?? body.title ?? `Request failed (${xhr.status})`) as string;
+      reject(new ApiError(xhr.status, type, message));
+    };
+    xhr.send(form);
+  });
+}
