@@ -20,6 +20,8 @@ export type RepoStatus = "SELECTED" | "INGESTING" | "READY" | "FAILED";
 
 export interface SelectedRepo {
   id: number;
+  /** APP: read through the GitHub App; PUBLIC: a public repository added by name. */
+  access?: "APP" | "PUBLIC";
   fullName: string;
   defaultBranch: string;
   status: RepoStatus;
@@ -187,6 +189,12 @@ export function useIntakeMutations() {
       mutationFn: (fullName: string) => api<{ repo: SelectedRepo; jobId: number }>("/repos", json({ fullName })),
       onSuccess: () => refresh("repos"),
     }),
+    /** D58: a public repository, read without the GitHub App. */
+    addPublicRepo: useMutation({
+      mutationFn: (input: { fullName: string; login: string }) =>
+        api<{ repo: SelectedRepo; jobId: number }>("/repos/public", json(input)),
+      onSuccess: () => refresh("repos"),
+    }),
     removeRepo: useMutation({
       mutationFn: (id: number) => api<void>(`/repos/${id}`, { method: "DELETE" }),
       onSuccess: () => refresh("repos"),
@@ -214,4 +222,20 @@ export function useIntakeMutations() {
       mutationFn: (claimId: number) => api<{ claimId: number; jobId: number }>(`/claims/${claimId}/analyze`, { method: "POST" }),
     }),
   };
+}
+
+/**
+ * Reads "owner/name" from what a student pastes: a GitHub URL, an SSH address or the bare name.
+ * Returns null when it does not look like a repository.
+ */
+export function parseRepoName(input: string): string | null {
+  const text = input.trim().replace(/\.git$/, "").replace(/\/+$/, "");
+  const match =
+    text.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/\s]+)\/([^/\s#?]+)/i) ??
+    text.match(/^git@github\.com:([^/\s]+)\/([^/\s]+)$/i) ??
+    text.match(/^([^/\s]+)\/([^/\s]+)$/);
+  if (!match) return null;
+  const [owner, name] = [match[1], match[2]];
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(owner) || !/^[\w.-]{1,100}$/.test(name) || /^\.{1,2}$/.test(name)) return null;
+  return `${owner}/${name}`;
 }

@@ -4,6 +4,7 @@ import LandingPage from "./pages/landing/LandingPage";
 
 // The landing page is in the main bundle (first paint); everything else loads on demand.
 const DesignGuidePage = lazy(() => import("./pages/DesignGuidePage"));
+const DemoPage = lazy(() => import("./pages/DemoPage"));
 const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
 const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));
 const ConsentPage = lazy(() => import("./pages/auth/ConsentPage"));
@@ -36,6 +37,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/design" element={<DesignGuidePage />} />
+            <Route path="/demo" element={<DemoPage />} />
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route path="/consent" element={<ConsentPage />} />

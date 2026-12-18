@@ -29,6 +29,7 @@ The React app calls only this API.
 | GET | `/repos` | Student | Selected repositories with ingest status | FR-EV-2 | M1 |
 | GET | `/repos/available` | Student | Repositories the App can read, with size and whether already selected | FR-EV-1, D29 | M1 |
 | POST | `/repos` | Student | Body `{fullName}`; select a repository (≤ 50 MB, ≤ 10 repos) and start an INGEST job | FR-EV-2, FR-EV-4 | M1 |
+| POST | `/repos/public` | Student | Body `{fullName, login}`; add a public repository without the GitHub App and start an INGEST job | FR-EV-2, D58 | M4 |
 | DELETE | `/repos/{id}` | Student | Remove a repository, its files, evidence and clone | NFR-1 | M1 |
 | GET | `/uploads` | Student | Uploaded documents | FR-EV-3 | M1 |
 | POST | `/uploads` | Student | Multipart `file` (PDF ≤ 10 MB) and `kind` (CERTIFICATE or REPORT); stores extracted text only | FR-EV-3, D28 | M1 |

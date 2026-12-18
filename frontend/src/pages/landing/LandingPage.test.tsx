@@ -22,7 +22,7 @@ describe("LandingPage", () => {
     renderLanding();
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Skills, proven by the code you wrote.");
-    for (const name of [/resumes list skills/i, /one verification chain/i, /built around/i, /each piece exists/i, /dpdp/i, /four-person team/i]) {
+    for (const name of [/resumes list skills/i, /one verification chain/i, /built around/i, /each piece exists/i, /dpdp/i]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
   });

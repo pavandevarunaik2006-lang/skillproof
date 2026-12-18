@@ -25,7 +25,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Selected repositories (FR-EV-1, FR-EV-2) and their ingest with per-file authorship (FR-EV-4).
- * Only repositories the student granted the GitHub App access to can be selected.
+ * Repositories come through the GitHub App, or as public repositories added by name (D58).
  */
 @Service
 public class RepoService {
@@ -66,7 +66,7 @@ public class RepoService {
 
     public record SelectedRepo(Long id, String fullName, String defaultBranch, SourceRepo.Status status,
                                String headSha, Integer sizeKb, Instant ingestedAt, String lastError,
-                               int filesAnalysed, String webUrl) {
+                               int filesAnalysed, String webUrl, SourceRepo.Access access) {
     }
 
     public record SelectResult(SelectedRepo repo, long jobId) {
@@ -88,7 +88,7 @@ public class RepoService {
                 .toList();
     }
 
-    /** Selects (or re-ingests) a repository and starts an INGEST job. */
+    /** Selects (or re-ingests) a repository the GitHub App can read and starts an INGEST job. */
     public SelectResult select(long userId, String actorPseudoId, String fullName) {
         consents.requireActiveConsent(userId);
         GitHubRepo match = github.accessibleRepos(userId).stream()
@@ -97,6 +97,22 @@ public class RepoService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "repo-not-accessible",
                         "Repository not available", "SkillProof has no access to " + fullName
                         + ". Grant the GitHub App access to it first."));
+        return start(userId, actorPseudoId, match, null);
+    }
+
+    /**
+     * Selects a public repository without the GitHub App (D58). Commits by {@code login} count as the
+     * student's; the viva still has to show they understand the code.
+     */
+    public SelectResult selectPublic(long userId, String actorPseudoId, String fullName, String login) {
+        consents.requireActiveConsent(userId);
+        String[] parts = fullName.split("/", 2);
+        GitHubRepo match = github.publicRepo(parts[0], parts[1]);
+        return start(userId, actorPseudoId, match, login);
+    }
+
+    /** Shared by both routes: limits, then save and start the INGEST job. {@code publicLogin} null means App access. */
+    private SelectResult start(long userId, String actorPseudoId, GitHubRepo match, String publicLogin) {
         if (tooLarge(match.sizeKb())) {
             throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "repo-too-large", "Repository too large",
                     match.fullName() + " is about " + (match.sizeKb() / 1024) + " MB; the limit is "
@@ -111,9 +127,15 @@ public class RepoService {
                 }
                 repo = new SourceRepo(userId, match.fullName(), match.defaultBranch(), match.sizeKb());
             }
+            if (publicLogin == null) {
+                repo.useApp();
+            } else {
+                repo.usePublic(publicLogin);
+            }
             repo.startIngest(match.defaultBranch(), match.sizeKb());
             repo = repos.save(repo);
-            audit.record(actorPseudoId, "repository", repo.getId(), "SELECT", null, Map.of("ingest", true));
+            audit.record(actorPseudoId, "repository", repo.getId(), "SELECT", null,
+                    Map.of("ingest", true, "access", repo.getAccess().name()));
             long repoId = repo.getId();
             Job job = jobs.submit(userId, Job.Type.INGEST, Map.of("repoId", repoId), () -> ingest(userId, repoId));
             return new SelectResult(view(repo), job.getId());
@@ -124,10 +146,18 @@ public class RepoService {
     Map<String, Object> ingest(long userId, long repoId) {
         SourceRepo repo = repos.findById(repoId).orElseThrow();
         try {
-            String token = github.accessToken(userId);
+            String token;
+            List<String> emails;
+            if (repo.getAccess() == SourceRepo.Access.PUBLIC) {
+                String[] parts = repo.getGithubFullName().split("/", 2);
+                token = null;
+                emails = github.publicAuthorEmails(parts[0], parts[1], repo.getPublicLogin());
+            } else {
+                token = github.accessToken(userId);
+                emails = github.authorEmails(userId, token);
+            }
             IngestResponse result = ai.ingest(new IngestRequest(repo.workspaceKey(),
-                    "https://github.com/" + repo.getGithubFullName() + ".git", repo.getDefaultBranch(), token,
-                    github.authorEmails(userId, token)));
+                    "https://github.com/" + repo.getGithubFullName() + ".git", repo.getDefaultBranch(), token, emails));
             transactions.executeWithoutResult(status -> {
                 SourceRepo current = repos.findById(repoId).orElseThrow();
                 files.deleteByRepoId(repoId);
@@ -175,6 +205,6 @@ public class RepoService {
         int analysed = repo.getId() == null ? 0 : files.findByRepoId(repo.getId()).size();
         return new SelectedRepo(repo.getId(), repo.getGithubFullName(), repo.getDefaultBranch(), repo.getStatus(),
                 repo.getHeadSha(), repo.getSizeKb(), repo.getIngestedAt(), repo.getLastError(), analysed,
-                githubSettings.webUrl() + "/" + repo.getGithubFullName());
+                githubSettings.webUrl() + "/" + repo.getGithubFullName(), repo.getAccess());
     }
 }

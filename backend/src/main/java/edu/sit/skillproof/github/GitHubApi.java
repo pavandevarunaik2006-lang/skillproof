@@ -27,4 +27,15 @@ public interface GitHubApi {
 
     /** Repositories the student granted the app access to, across their installations. */
     List<GitHubRepo> accessibleRepos(String accessToken);
+
+    // Anonymous calls for public repositories (D58). GitHub allows 60 of these per hour per server.
+
+    /** A public repository's metadata; throws a 404 problem if it does not exist or is not public. */
+    GitHubRepo publicRepo(String owner, String name);
+
+    /** A public GitHub account, to build its noreply commit addresses. */
+    GitHubUser publicUser(String login);
+
+    /** Author emails on the latest commits GitHub attributes to {@code login} in a public repository. */
+    List<String> publicCommitEmails(String owner, String name, String login);
 }

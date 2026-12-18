@@ -118,6 +118,51 @@ public class HttpGitHubApi implements GitHubApi {
         return repos;
     }
 
+    @Override
+    public GitHubRepo publicRepo(String owner, String name) {
+        JsonNode r = callPublic(() -> api.get().uri("/repos/{owner}/{name}", owner, name)
+                .retrieve().body(JsonNode.class), "No public repository " + owner + "/" + name + " was found on GitHub.");
+        return new GitHubRepo(r.get("id").asLong(), r.get("full_name").asText(), r.path("default_branch").asText("main"),
+                r.path("size").asInt(0), r.path("private").asBoolean(false), r.path("html_url").asText(""));
+    }
+
+    @Override
+    public GitHubUser publicUser(String login) {
+        JsonNode user = callPublic(() -> api.get().uri("/users/{login}", login).retrieve().body(JsonNode.class),
+                "No GitHub account called " + login + " was found.");
+        return new GitHubUser(user.get("id").asLong(), user.get("login").asText());
+    }
+
+    @Override
+    public List<String> publicCommitEmails(String owner, String name, String login) {
+        JsonNode commits = callPublic(() -> api.get()
+                .uri("/repos/{owner}/{name}/commits?author={login}&per_page={n}", owner, name, login, PAGE_SIZE)
+                .retrieve().body(JsonNode.class), "No public repository " + owner + "/" + name + " was found on GitHub.");
+        List<String> emails = new ArrayList<>();
+        commits.forEach(c -> {
+            String email = c.path("commit").path("author").path("email").asText("");
+            if (!email.isBlank() && !emails.contains(email)) {
+                emails.add(email);
+            }
+        });
+        return emails;
+    }
+
+    /** Anonymous call: a 404 means "not found or not public"; a 403 is usually the hourly limit. */
+    private <T> T callPublic(java.util.function.Supplier<T> request, String notFound) {
+        try {
+            return request.get();
+        } catch (HttpClientErrorException.NotFound e) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "repo-not-public", "Repository not found", notFound);
+        } catch (HttpClientErrorException.Forbidden | HttpClientErrorException.TooManyRequests e) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "github-rate-limited", "GitHub limit reached",
+                    "GitHub allows only a few anonymous lookups per hour. Try again later or connect the GitHub App.");
+        } catch (RestClientResponseException | ResourceAccessException e) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "github-unavailable", "GitHub unavailable",
+                    "GitHub did not answer as expected. Try again in a minute.");
+        }
+    }
+
     private <T> T call(java.util.function.Supplier<T> request) {
         try {
             return request.get();

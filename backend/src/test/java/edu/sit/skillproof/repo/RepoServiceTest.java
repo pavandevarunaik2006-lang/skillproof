@@ -124,6 +124,35 @@ class RepoServiceTest {
     }
 
     @Test
+    void aPublicRepoIsSelectedWithoutTheGitHubApp() {
+        when(github.publicRepo("octo", "notes")).thenReturn(new GitHubRepo(9, "octo/notes", "main", 300, false, ""));
+        when(repos.findByUserIdAndGithubFullName(USER, "octo/notes")).thenReturn(Optional.empty());
+
+        RepoService.SelectResult result = service.selectPublic(USER, "p", "octo/notes", "octo");
+
+        assertThat(result.repo().access()).isEqualTo(SourceRepo.Access.PUBLIC);
+        assertThat(result.repo().status()).isEqualTo(SourceRepo.Status.INGESTING);
+        verify(github, never()).accessibleRepos(anyLong());
+    }
+
+    @Test
+    void aPublicRepoIsClonedWithoutATokenUsingTheLoginsCommitEmails() {
+        SourceRepo repo = storedRepo();
+        repo.usePublic("me");
+        when(github.publicAuthorEmails("me", "shop", "me")).thenReturn(List.of("1+me@users.noreply.github.com"));
+        when(ai.ingest(any())).thenReturn(new AiDtos.IngestResponse("repo-3", "a".repeat(40), 1000, 9, 7, 0, List.of()));
+
+        service.ingest(USER, 3);
+
+        ArgumentCaptor<AiDtos.IngestRequest> request = ArgumentCaptor.forClass(AiDtos.IngestRequest.class);
+        verify(ai).ingest(request.capture());
+        assertThat(request.getValue()).isEqualTo(new AiDtos.IngestRequest("repo-3",
+                "https://github.com/me/shop.git", "main", null, List.of("1+me@users.noreply.github.com")));
+        verify(github, never()).accessToken(anyLong());
+        assertThat(repo.getStatus()).isEqualTo(SourceRepo.Status.READY);
+    }
+
+    @Test
     void ingestStoresAuthorshipAndMarksTheRepoReady() {
         SourceRepo repo = storedRepo();
         when(github.accessToken(USER)).thenReturn("ghu");

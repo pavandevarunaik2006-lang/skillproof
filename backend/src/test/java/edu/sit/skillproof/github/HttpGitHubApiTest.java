@@ -107,4 +107,36 @@ class HttpGitHubApiTest {
         assertThatThrownBy(() -> api.currentUser("tok"))
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.BAD_GATEWAY));
     }
+
+    @Test
+    void readsAPublicRepoAnonymously() {
+        server.expect(requestTo("https://api.github.test/repos/octo/notes"))
+                .andRespond(withSuccess("{\"id\":9,\"full_name\":\"octo/notes\",\"default_branch\":\"dev\",\"size\":300,\"private\":false}",
+                        org.springframework.http.MediaType.APPLICATION_JSON));
+
+        GitHubApi.GitHubRepo repo = api.publicRepo("octo", "notes");
+
+        assertThat(repo.fullName()).isEqualTo("octo/notes");
+        assertThat(repo.defaultBranch()).isEqualTo("dev");
+        server.verify();
+    }
+
+    @Test
+    void aMissingPublicRepoIsANotFoundProblem() {
+        server.expect(requestTo("https://api.github.test/repos/octo/gone")).andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+        assertThatThrownBy(() -> api.publicRepo("octo", "gone"))
+                .isInstanceOfSatisfying(edu.sit.skillproof.common.ApiExceptionHandler.ApiException.class,
+                        e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void collectsDistinctCommitEmailsForALogin() {
+        server.expect(requestTo("https://api.github.test/repos/octo/notes/commits?author=octo&per_page=100"))
+                .andRespond(withSuccess("[{\"commit\":{\"author\":{\"email\":\"a@x.edu\"}}},"
+                        + "{\"commit\":{\"author\":{\"email\":\"a@x.edu\"}}},{\"commit\":{\"author\":{\"email\":\"b@x.edu\"}}}]",
+                        org.springframework.http.MediaType.APPLICATION_JSON));
+
+        assertThat(api.publicCommitEmails("octo", "notes", "octo")).containsExactly("a@x.edu", "b@x.edu");
+    }
 }

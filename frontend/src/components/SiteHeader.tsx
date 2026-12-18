@@ -35,10 +35,11 @@ export function SiteHeader({ marketing = false }: { marketing?: boolean }) {
         <Logo />
         {marketing && (
           <nav aria-label="Sections" className="hidden gap-6 text-base text-muted md:flex">
-            <a className="hover:text-ink" href="#how">How it works</a>
-            <a className="hover:text-ink" href="#features">Modules</a>
-            <a className="hover:text-ink" href="#different">Comparison</a>
-            <a className="hover:text-ink" href="#privacy">Privacy</a>
+            <a className="hover:text-ink" href="/#how">How it works</a>
+            <a className="hover:text-ink" href="/#features">Modules</a>
+            <a className="hover:text-ink" href="/#different">Comparison</a>
+            <a className="hover:text-ink" href="/#privacy">Privacy</a>
+            <Link className="font-medium text-accent hover:text-accent-hover" to="/demo">Demo</Link>
           </nav>
         )}
         <div className="ml-auto flex items-center gap-2">

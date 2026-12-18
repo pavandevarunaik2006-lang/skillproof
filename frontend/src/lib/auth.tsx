@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { useNavigate } from "react-router";
 import { api, tokenStore, type MeResponse, type TokenResponse } from "./api";
 
 interface AuthValue {
@@ -14,6 +15,7 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { data: me, isLoading } = useQuery({
     queryKey: ["me"],
     queryFn: () => api<MeResponse>("/me"),
@@ -39,11 +41,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp: async (input) =>
         accept(await api<TokenResponse>("/auth/register", { method: "POST", body: JSON.stringify(input) })),
       signOut: () => {
+        // Drop the token and every cached response, then leave the app: otherwise the
+        // last profile stays on screen and sign-out appears to do nothing.
         tokenStore.clear();
-        queryClient.removeQueries({ queryKey: ["me"] });
+        queryClient.setQueryData(["me"], undefined);
+        queryClient.clear();
+        navigate("/", { replace: true });
       },
     }),
-    [me, isLoading, accept, queryClient],
+    [me, isLoading, accept, queryClient, navigate],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -156,6 +156,29 @@ public class GitHubService {
         return new ArrayList<>(emails);
     }
 
+    /** A public repository by owner and name; private or missing repositories are refused (D58). */
+    public GitHubRepo publicRepo(String owner, String name) {
+        GitHubRepo repo = github.publicRepo(owner, name);
+        if (repo.isPrivate()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "repo-not-public", "Repository not public",
+                    owner + "/" + name + " is private. Connect the GitHub App to read private repositories.");
+        }
+        return repo;
+    }
+
+    /**
+     * Addresses for a public repository's commits by {@code login}: its noreply forms and the emails GitHub
+     * attributes to that account in the repository. Sent only to the internal AI service, never stored.
+     */
+    public List<String> publicAuthorEmails(String owner, String name, String login) {
+        GitHubUser user = github.publicUser(login);
+        LinkedHashSet<String> emails = new LinkedHashSet<>();
+        emails.add(user.id() + "+" + user.login() + "@users.noreply.github.com");
+        emails.add(user.login() + "@users.noreply.github.com");
+        emails.addAll(github.publicCommitEmails(owner, name, user.login()));
+        return new ArrayList<>(emails);
+    }
+
     private void store(GitHubConnection connection, TokenGrant grant) {
         Instant now = Instant.now(clock);
         connection.storeTokens(

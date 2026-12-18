@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** FR-EV-1, FR-EV-2: list GitHub repos and select the ones to analyse. */
+/** FR-EV-1, FR-EV-2: list GitHub repos and select the ones to analyse, through the App or as public repos. */
 @RestController
 @RequestMapping("/api/v1/repos")
 @PreAuthorize("hasRole('STUDENT')")
@@ -38,6 +38,12 @@ public class RepoController {
             @NotBlank @Pattern(regexp = "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\\.{1,2}$)[\\w.-]{1,100}$") String fullName) {
     }
 
+    /** A public repository and the GitHub username whose commits are the student's (D58). */
+    public record PublicRequest(
+            @NotBlank @Pattern(regexp = "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\\.{1,2}$)[\\w.-]{1,100}$") String fullName,
+            @NotBlank @Pattern(regexp = "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$") String login) {
+    }
+
     @GetMapping
     public List<RepoService.SelectedRepo> selected(@AuthenticationPrincipal Jwt jwt) {
         return repos.selected(CurrentUser.id(jwt));
@@ -53,6 +59,14 @@ public class RepoController {
     public RepoService.SelectResult select(@Valid @RequestBody SelectRequest request, @AuthenticationPrincipal Jwt jwt) {
         long userId = CurrentUser.id(jwt);
         return repos.select(userId, accounts.get(userId).getPseudoId(), request.fullName());
+    }
+
+    @PostMapping("/public")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public RepoService.SelectResult selectPublic(@Valid @RequestBody PublicRequest request,
+                                                 @AuthenticationPrincipal Jwt jwt) {
+        long userId = CurrentUser.id(jwt);
+        return repos.selectPublic(userId, accounts.get(userId).getPseudoId(), request.fullName(), request.login());
     }
 
     @DeleteMapping("/{id}")

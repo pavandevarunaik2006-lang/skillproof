@@ -161,3 +161,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Landing hero only (D59): the highlighter draws across the quoted words once. */
+@layer components {
+  .sp-mark-draw {
+    background: linear-gradient(var(--sp-highlight), var(--sp-highlight)) no-repeat left / 0% 100%;
+    animation: sp-mark-draw 0.9s var(--sp-ease-in-out) 1.6s forwards;
+  }
+  @keyframes sp-mark-draw {
+    to { background-size: 100% 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-mark-draw { animation: none; background-size: 100% 100%; }
+  }
+}
