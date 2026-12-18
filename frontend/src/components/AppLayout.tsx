@@ -268,8 +268,10 @@ function NavGroups({ groups }: { groups: NavGroup[] }) {
                   end={item.end}
                   className={({ isActive }) =>
                     cx(
-                      "flex h-8 items-center gap-2.5 rounded-sm px-2 text-base",
-                      isActive ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-surface-2 hover:text-ink",
+                      "relative flex h-9 items-center gap-2.5 rounded-sm px-2.5 text-base transition-colors duration-(--sp-dur-fast) lg:h-8",
+                      isActive
+                        ? "bg-accent-soft font-medium text-ink before:absolute before:inset-y-1.5 before:-left-2 before:w-0.5 before:rounded-full before:bg-accent [&>svg]:text-accent"
+                        : "text-muted hover:bg-surface-2 hover:text-ink",
                     )
                   }
                 >
@@ -303,14 +305,14 @@ function AccountBox() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-medium">{me.user.name}</p>
-          <p className="text-xs text-muted">{role}</p>
+          <p className="truncate text-xs text-muted" title={me.user.email}>{role}</p>
         </div>
         <ThemeToggle />
       </div>
       <button
         type="button"
         onClick={signOut}
-        className="mt-2 flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-base text-muted hover:bg-surface-2 hover:text-ink"
+        className="mt-2 flex h-9 w-full items-center gap-2.5 rounded-sm px-2.5 text-base text-muted transition-colors duration-(--sp-dur-fast) hover:bg-danger-soft hover:text-danger lg:h-8"
       >
         <LogOut aria-hidden="true" className="size-4" strokeWidth={1.75} />
         Sign out

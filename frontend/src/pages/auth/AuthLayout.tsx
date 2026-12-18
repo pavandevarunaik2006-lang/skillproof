@@ -21,13 +21,22 @@ export function AuthLayout({ title, intro, wide = false, children }: { title: st
 export function Field({
   label,
   hint,
+  error,
   ...input
-}: { label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement> & { name: string }) {
+}: { label: string; hint?: string; error?: string | null } & InputHTMLAttributes<HTMLInputElement> & { name: string }) {
   const id = `field-${input.name}`;
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div>
       <Label htmlFor={id} hint={hint} hintId={`${id}-hint`}>{label}</Label>
-      <Input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className="mt-1" {...input} />
+      <Input
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        className={error ? "mt-1 border-danger" : "mt-1"}
+        {...input}
+      />
+      {error && <p id={`${id}-error`} className="mt-1 text-sm text-danger">{error}</p>}
     </div>
   );
 }

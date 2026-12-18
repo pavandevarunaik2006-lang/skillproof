@@ -14,6 +14,7 @@ import {
   IntervalBar,
   Label,
   Loading,
+  ConfirmDialog,
   Modal,
   Notice,
   Panel,
@@ -212,6 +213,7 @@ function Forms() {
 function Surfaces() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   return (
     <Block title="Surfaces, states and overlays">
       <div className="grid gap-6 md:grid-cols-2">
@@ -230,6 +232,7 @@ function Surfaces() {
           <Notice tone="accent">Practice vivas never change your verdict.</Notice>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Open dialog</Button>
+            <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>Confirm a deletion</Button>
             <Button size="sm" variant="secondary" onClick={() => toast("Claim added: SQL.", "success")}>Show toast</Button>
           </div>
         </Panel>
@@ -247,6 +250,15 @@ function Surfaces() {
       >
         <p>The public link will stop working. Your EvidenceCard is not changed.</p>
       </Modal>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete certificate.pdf?"
+        confirmLabel="Delete document"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => setConfirming(false)}
+      >
+        ConfirmDialog: Cancel has focus first, and the button names the action.
+      </ConfirmDialog>
     </Block>
   );
 }

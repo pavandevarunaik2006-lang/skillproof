@@ -4,6 +4,7 @@ export { DataTable, type Column } from "./components/DataTable";
 export { EvidenceLadder, LADDER_STEPS } from "./components/EvidenceLadder";
 export { ChoiceRow, ErrorNote, Input, Label, Select, Textarea } from "./components/Form";
 export { IntervalBar } from "./components/IntervalBar";
+export { ConfirmDialog } from "./components/ConfirmDialog";
 export { Modal } from "./components/Modal";
 export { Stat } from "./components/Stat";
 export { EmptyState, Loading, Notice } from "./components/States";

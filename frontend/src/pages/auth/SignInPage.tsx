@@ -10,6 +10,7 @@ export default function SignInPage() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   const enter = async (email: string, password: string) => {
     setBusy(true);
@@ -27,7 +28,15 @@ export default function SignInPage() {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    void enter(String(form.get("email")), String(form.get("password")));
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
+    const problems = {
+      email: !email ? "Enter your email." : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Enter an email like name@college.edu." : undefined,
+      password: password ? undefined : "Enter your password.",
+    };
+    setFieldErrors(problems);
+    if (problems.email || problems.password) return;
+    void enter(email, password);
   };
 
   return (
@@ -40,8 +49,8 @@ export default function SignInPage() {
       }
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <Field label="Email" name="email" type="email" autoComplete="email" required />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+        <Field label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
         <FormError message={error} />
         <Button type="submit" className="w-full" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}

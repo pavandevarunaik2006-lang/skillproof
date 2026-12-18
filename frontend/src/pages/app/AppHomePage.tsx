@@ -1,4 +1,4 @@
-import { Check, Circle, Inbox } from "lucide-react";
+import { ArrowUpRight, Check, Circle, Inbox } from "lucide-react";
 import { Link } from "react-router";
 import { AppLayout, errorText } from "../../components/AppLayout";
 import { ClaimsTable, claimStates } from "../../components/ClaimsTable";
@@ -58,38 +58,71 @@ function StudentHome({ consent }: { consent: boolean }) {
   ];
   const setupDone = steps.every((s) => s.done);
 
+  const states = claimList.map((c) => stateOf.get(c.id) ?? "NOT_ASSESSED");
+  const count = (state: NodeState) => states.filter((s) => s === state).length;
+  const supported = count("SUPPORTED");
+  const published = badges.data?.length ?? 0;
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_18rem]">
-      <div className="min-w-0 space-y-6">
-        {!setupDone && <SetupChecklist steps={steps} />}
-        <ClaimsOverview
-          claims={claimList}
-          loading={claims.isLoading}
-          error={claims.error}
-          stateOf={stateOf}
-          canClaim={consent}
+    <div className="space-y-6">
+      {!setupDone && <SetupChecklist steps={steps} />}
+
+      <section aria-label="At a glance" className="grid gap-px overflow-hidden rounded-md border border-line bg-line grid-cols-2 xl:grid-cols-4">
+        <Metric label="Claimed skills" value={claims.isLoading ? "–" : String(claimList.length)}
+          hint={`${claimList.filter((c) => c.analyzedAt).length} checked by ClaimCheck`} to="/app/claims" />
+        <Metric label="Supported" value={graph.isLoading ? "–" : String(supported)} tone="supported"
+          hint={claimList.length ? `of ${claimList.length} claims` : "No claims yet"} to="/app/claims" />
+        <Metric label="Evidence sources" value={repos.isLoading || docs.isLoading ? "–" : String(sources)}
+          hint={`${readyRepos} ${readyRepos === 1 ? "repository" : "repositories"} read, ${docs.data?.length ?? 0} documents`} to="/app/evidence" />
+        <Metric label="Badges published" value={badges.isLoading ? "–" : String(published)}
+          hint={pending.length ? `${pending.length} re-check ${pending.length === 1 ? "request" : "requests"} waiting` : "No requests waiting"} to="/app/badges" />
+      </section>
+
+      {claimList.length > 0 && !graph.isLoading && (
+        <VerdictBreakdown
+          parts={[
+            { key: "SUPPORTED", label: "Supported", value: supported },
+            { key: "WEAK", label: "Weak evidence", value: count("WEAK") },
+            { key: "INSUFFICIENT", label: "Insufficient evidence", value: count("INSUFFICIENT") },
+            { key: "NOT_ASSESSED", label: "Not assessed yet", value: count("NOT_ASSESSED") },
+          ]}
         />
-      </div>
-      <div className="space-y-6">
+      )}
+
+      <ClaimsOverview
+        claims={claimList}
+        loading={claims.isLoading}
+        error={claims.error}
+        stateOf={stateOf}
+        canClaim={consent}
+      />
+
+      <div className="grid gap-6 md:grid-cols-2">
         <Panel title="Evidence sources" actions={<Link to="/app/evidence" className="sp-link text-sm">Manage</Link>}>
           {repos.isLoading || docs.isLoading ? (
             <Loading lines={2} />
+          ) : sources === 0 ? (
+            <p className="text-base text-muted">Nothing added yet. <Link to="/app/evidence" className="sp-link">Add a repository or a certificate</Link> so ClaimCheck has something to read.</p>
           ) : (
-            <dl className="space-y-2 text-base">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">Repositories read</dt>
-                <dd className="font-mono tabular">{readyRepos} of {repos.data?.length ?? 0}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">Documents</dt>
-                <dd className="font-mono tabular">{docs.data?.length ?? 0}</dd>
-              </div>
-            </dl>
+            <ul className="space-y-2 text-base">
+              {(repos.data ?? []).map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-3">
+                  <span className="truncate font-mono text-sm">{r.fullName}</span>
+                  <span className="shrink-0 text-sm text-muted">{r.status === "READY" ? `${r.filesAnalysed} files` : r.status.toLowerCase()}</span>
+                </li>
+              ))}
+              {(docs.data ?? []).map((d) => (
+                <li key={`doc-${d.id}`} className="flex items-center justify-between gap-3">
+                  <span className="truncate font-mono text-sm">{d.filename}</span>
+                  <span className="shrink-0 text-sm text-muted">{d.kind === "CERTIFICATE" ? "certificate" : "report"}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </Panel>
         <Panel title="Re-check requests" actions={<Link to="/app/badges" className="sp-link text-sm">Badges</Link>}>
           {pending.length === 0 ? (
-            <p className="text-sm text-muted">No one is waiting on you. Requests from people who open your badge links appear here.</p>
+            <p className="text-base text-muted">No one is waiting on you. Requests from people who open your badge links appear here.</p>
           ) : (
             <ul className="space-y-2">
               {pending.map(({ badge, request }) => (
@@ -103,6 +136,53 @@ function StudentHome({ consent }: { consent: boolean }) {
         </Panel>
       </div>
     </div>
+  );
+}
+
+const BREAKDOWN_COLOUR: Record<string, string> = {
+  SUPPORTED: "bg-supported",
+  WEAK: "bg-weak",
+  INSUFFICIENT: "bg-insufficient",
+  NOT_ASSESSED: "bg-line-strong",
+};
+
+/** How the claims split by what their EvidenceCards show. Drawn only from real claims. */
+function VerdictBreakdown({ parts }: { parts: { key: string; label: string; value: number }[] }) {
+  const total = parts.reduce((n, p) => n + p.value, 0);
+  const summary = parts.filter((p) => p.value).map((p) => `${p.value} ${p.label.toLowerCase()}`).join(", ");
+  return (
+    <section aria-labelledby="breakdown-title" className="rounded-md border border-line bg-surface px-4 py-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="breakdown-title" className="text-md font-semibold">Where your claims stand</h2>
+        <p className="text-sm text-muted">Insufficient evidence means not enough to judge, never that a claim is untrue.</p>
+      </div>
+      <div role="img" aria-label={`${total} claims: ${summary}`} className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
+        {parts.filter((p) => p.value).map((p) => (
+          <div key={p.key} className={cx("h-full first:rounded-l-full last:rounded-r-full", BREAKDOWN_COLOUR[p.key])} style={{ flexGrow: p.value }} />
+        ))}
+      </div>
+      <ul aria-hidden="true" className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        {parts.map((p) => (
+          <li key={p.key} className="flex items-center gap-1.5 text-muted">
+            <span className={cx("size-2 rounded-full", BREAKDOWN_COLOUR[p.key])} />
+            {p.label} <span className="font-mono text-ink tabular">{p.value}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Metric({ label, value, hint, to, tone }: { label: string; value: string; hint: string; to: string; tone?: "supported" }) {
+  return (
+    <Link to={to} className="group bg-surface px-4 py-3.5 transition-colors duration-(--sp-dur-fast) hover:bg-surface-2 focus-visible:relative">
+      <p className="flex items-center justify-between text-sm text-muted">
+        {label}
+        <ArrowUpRight aria-hidden="true" className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+      </p>
+      <p className={cx("mt-1 font-mono text-2xl font-medium tabular", tone === "supported" ? "text-supported" : "text-ink")}>{value}</p>
+      <p className="mt-0.5 truncate text-sm text-muted">{hint}</p>
+    </Link>
   );
 }
 

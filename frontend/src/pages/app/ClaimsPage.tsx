@@ -4,6 +4,7 @@ import { AppLayout, errorText } from "../../components/AppLayout";
 import { ClaimsTable, claimStates } from "../../components/ClaimsTable";
 import {
   Button,
+  cx,
   ChoiceRow,
   EmptyState,
   ErrorNote,
@@ -155,20 +156,75 @@ export function evidenceSummary(claim: Pick<ClaimView, "analyzedAt" | "evidenceC
   );
 }
 
+const FILTERS = [
+  { key: "ALL", label: "All" },
+  { key: "SUPPORTED", label: "Supported" },
+  { key: "WEAK", label: "Weak evidence" },
+  { key: "INSUFFICIENT", label: "Insufficient evidence" },
+  { key: "NOT_ASSESSED", label: "Not assessed" },
+] as const;
+
 function ClaimList() {
   const claims = useClaims();
   const graph = useSkillGraph();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("ALL");
+  const [query, setQuery] = useState("");
+  const stateOf = claimStates(graph.data?.nodes);
+  const all = claims.data ?? [];
+  const stateFor = (id: number) => stateOf.get(id) ?? "NOT_ASSESSED";
+  const countOf = (key: string) => (key === "ALL" ? all.length : all.filter((c) => stateFor(c.id) === key).length);
+  const shown = all.filter(
+    (c) => (filter === "ALL" || stateFor(c.id) === filter) && c.skillName.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
   return (
     <Panel title="Your claims" flush>
+      {all.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
+          <div role="group" aria-label="Filter by verdict" className="flex flex-wrap gap-1">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className={cx(
+                  "h-7 rounded-xs px-2.5 text-sm whitespace-nowrap transition-colors duration-(--sp-dur-fast)",
+                  filter === f.key ? "bg-accent-soft font-medium text-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
+                )}
+              >
+                {f.label} <span className="ml-0.5 font-mono text-xs tabular">{countOf(f.key)}</span>
+              </button>
+            ))}
+          </div>
+          <label htmlFor="claim-search" className="sr-only">Search claims</label>
+          <Input
+            id="claim-search"
+            type="search"
+            placeholder="Search skills"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="ml-auto h-8 w-48"
+          />
+        </div>
+      )}
       {claims.error ? (
         <ErrorNote className="m-4" message={errorText(claims.error)} />
       ) : claims.isLoading ? (
         <Loading className="p-4" />
       ) : (
         <ClaimsTable
-          claims={claims.data ?? []}
-          stateOf={claimStates(graph.data?.nodes)}
-          empty={<EmptyState title="No claims yet" className="items-center text-center">Add your first claim above.</EmptyState>}
+          claims={shown}
+          stateOf={stateOf}
+          empty={
+            all.length === 0 ? (
+              <EmptyState title="No claims yet" className="items-center text-center">Add your first claim above.</EmptyState>
+            ) : (
+              <EmptyState title="No claims match" className="items-center text-center">
+                Try another filter or clear the search.
+              </EmptyState>
+            )
+          }
         />
       )}
     </Panel>
