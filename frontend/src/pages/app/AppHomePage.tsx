@@ -14,6 +14,8 @@ import {
   type Column,
 } from "../../design";
 import { useAuth } from "../../lib/auth";
+import { suggestionsFor } from "../../lib/grow";
+import { SuggestionRow } from "../../components/SuggestionRow";
 import { useClaims, useDocuments, useSelectedRepos, type ClaimView } from "../../lib/intake";
 import { useMyBadges, useSkillGraph, type NodeState } from "../../lib/m4";
 import { useMarking, useReviewQueue, type QueueItem } from "../../lib/review";
@@ -62,6 +64,7 @@ function StudentHome({ consent }: { consent: boolean }) {
   const count = (state: NodeState) => states.filter((s) => s === state).length;
   const supported = count("SUPPORTED");
   const published = badges.data?.length ?? 0;
+  const nextSteps = graph.data ? suggestionsFor(claimList, stateOf, graph.data, badges.data ?? []) : [];
 
   return (
     <div className="space-y-6">
@@ -87,6 +90,21 @@ function StudentHome({ consent }: { consent: boolean }) {
             { key: "NOT_ASSESSED", label: "Not assessed yet", value: count("NOT_ASSESSED") },
           ]}
         />
+      )}
+
+      {nextSteps.length > 0 && (
+        <Panel
+          flush
+          title="Suggested next steps"
+          description="From what your evidence shows today."
+          actions={<Link to="/app/improve" className="sp-link text-sm">All {nextSteps.length}</Link>}
+        >
+          <ol className="divide-y divide-line">
+            {nextSteps.slice(0, 3).map((s) => (
+              <SuggestionRow key={s.key} suggestion={s} compact />
+            ))}
+          </ol>
+        </Panel>
       )}
 
       <ClaimsOverview

@@ -6,6 +6,8 @@ import LandingPage from "./pages/landing/LandingPage";
 const DesignGuidePage = lazy(() => import("./pages/DesignGuidePage"));
 const DemoPage = lazy(() => import("./pages/DemoPage"));
 const AdminPage = lazy(() => import("./pages/app/AdminPage"));
+const ImprovePage = lazy(() => import("./pages/app/ImprovePage"));
+const ResumePage = lazy(() => import("./pages/app/ResumePage"));
 const SignInPage = lazy(() => import("./pages/auth/SignInPage"));
 const SignUpPage = lazy(() => import("./pages/auth/SignUpPage"));
 const ConsentPage = lazy(() => import("./pages/auth/ConsentPage"));
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/app/marking" element={<MarkingPage />} />
             <Route path="/app/data" element={<YourDataPage />} />
             <Route path="/app/admin" element={<AdminPage />} />
+            <Route path="/app/improve" element={<ImprovePage />} />
+            <Route path="/app/resume" element={<ResumePage />} />
             <Route path="/app/skills" element={<SkillGraphPage />} />
             <Route path="/app/taskbridge" element={<TaskBridgePage />} />
             <Route path="/app/taskbridge/skills/:code" element={<SkillChallengesPage />} />

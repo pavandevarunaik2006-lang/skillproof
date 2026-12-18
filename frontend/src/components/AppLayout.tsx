@@ -11,7 +11,11 @@ import {
   ShieldCheck,
   Users,
   X,
-  type LucideIcon, ScrollText } from "lucide-react";
+  type LucideIcon,
+  FileUser,
+  ScrollText,
+  TrendingUp,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, NavLink, useLocation } from "react-router";
 import { ButtonLink, Notice, Panel, cx } from "../design";
@@ -47,11 +51,13 @@ function useStudentNav(enabled: boolean): NavGroup[] {
       items: [
         { to: "/app/evidence", label: "Evidence sources", icon: FileStack },
         { to: "/app/claims", label: "Claims", icon: ListChecks },
+        { to: "/app/resume", label: "Resume check", icon: FileUser },
       ],
     },
     {
       label: "Grow",
       items: [
+        { to: "/app/improve", label: "Improve skills", icon: TrendingUp },
         { to: "/app/skills", label: "Skill graph", icon: Network },
         { to: "/app/taskbridge", label: "TaskBridge", icon: RouteIcon },
       ],

@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /** Role checks on every protected endpoint (FR-AC-1, NFR-4), tested at the HTTP layer. */
 @WebMvcTest(controllers = {AdminUserController.class, ConsentController.class, SkillController.class,
-        edu.sit.skillproof.audit.AuditController.class})
+        edu.sit.skillproof.audit.AuditController.class, edu.sit.skillproof.resume.ResumeController.class})
 @Import({SecurityConfig.class, ApiExceptionHandler.class})
 @TestPropertySource(properties = "skillproof.jwt.secret=test-secret-that-is-at-least-32-characters-long")
 class RoleRulesTest {
@@ -57,6 +57,16 @@ class RoleRulesTest {
 
     @MockitoBean
     edu.sit.skillproof.audit.AuditLogRepository auditEntries;
+
+    @Test
+    void onlyStudentsCanAnalyseAResume() throws Exception {
+        var pdf = new org.springframework.mock.web.MockMultipartFile("file", "cv.pdf", "application/pdf", new byte[] {1});
+        for (Role role : new Role[] {Role.FACULTY, Role.ADMIN}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1/resume/analyze")
+                            .file(pdf).with(as(role)).with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+        }
+    }
 
     @Test
     void onlyAdminsCanListStaffOrReadTheAuditLog() throws Exception {

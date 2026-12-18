@@ -88,3 +88,5 @@ All three use the password `SkillProof-Demo-2026`; use them only on a local or d
 
 The sign-in page shows one-click buttons for them in development, or in Docker with `VITE_DEMO=1 docker compose up --build`.
 A guided tour with sample data, needing no account, is at `/demo`.
+
+Students also get **Resume check** (`/app/resume`: which resume skills the evidence backs, which need evidence, and what the resume leaves out; the file is not stored) and **Improve skills** (`/app/improve`: next steps for each claim, worked out from its evidence).
