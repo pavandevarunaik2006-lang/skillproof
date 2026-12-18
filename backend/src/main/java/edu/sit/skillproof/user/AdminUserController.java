@@ -21,9 +21,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminUserController {
 
     private final AccountService accounts;
+    private final UserRepository users;
 
-    public AdminUserController(AccountService accounts) {
+    public AdminUserController(AccountService accounts, UserRepository users) {
         this.accounts = accounts;
+        this.users = users;
+    }
+
+    /** Staff accounts and how many students there are; student names and emails are not listed. */
+    public record StaffList(java.util.List<UserView> staff, long students) {
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping
+    public StaffList staff() {
+        return new StaffList(users.findByRoleInOrderByIdAsc(java.util.List.of(Role.FACULTY, Role.ADMIN)).stream()
+                .map(UserView::of).toList(), users.countByRole(Role.STUDENT));
     }
 
     @PostMapping

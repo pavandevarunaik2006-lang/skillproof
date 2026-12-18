@@ -11,4 +11,7 @@ public interface AuditLogRepository extends Repository<AuditLog, Long> {
     List<AuditLog> findByEntityAndEntityIdOrderByAtAsc(String entity, String entityId);
 
     long count();
+
+    /** The newest entries first, for the admin view (FR-FR-4). */
+    List<AuditLog> findTop200ByOrderByIdDesc();
 }

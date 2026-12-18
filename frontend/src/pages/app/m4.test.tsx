@@ -10,7 +10,33 @@ import { ChallengePage, SkillChallengesPage } from "./ChallengesPage";
 import SkillGraphPage from "./SkillGraphPage";
 import TaskBridgePage from "./TaskBridgePage";
 
-vi.mock("cytoscape", () => ({ default: vi.fn(() => ({ on: vi.fn(), destroy: vi.fn() })) }));
+vi.mock("cytoscape", () => {
+  // A small stand-in: every collection method returns another collection, so the page's
+  // highlighting code runs without a canvas.
+  const collection = (): Record<string, unknown> => {
+    const c: Record<string, unknown> = { length: 0, forEach: vi.fn() };
+    for (const m of ["addClass", "removeClass", "union", "predecessors", "successors", "closedNeighborhood", "unselect", "select"]) {
+      c[m] = vi.fn(() => collection());
+    }
+    return c;
+  };
+  return {
+    default: vi.fn(() => ({
+      on: vi.fn(),
+      destroy: vi.fn(),
+      batch: (fn: () => void) => fn(),
+      elements: collection,
+      nodes: collection,
+      getElementById: collection,
+      layout: () => ({ run: vi.fn() }),
+      animate: vi.fn(),
+      zoom: () => 1,
+      fit: vi.fn(),
+      width: () => 800,
+      height: () => 600,
+    })),
+  };
+});
 
 const FORBIDDEN = ["false", "cheat", "fake", "plagiar", "dishonest", "fail"];
 

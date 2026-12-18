@@ -1,14 +1,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import { GitBranch, Upload } from "lucide-react";
 import { AppLayout, errorText } from "../../components/AppLayout";
-import { Badge, Button, DataTable, EmptyState, Input, Label, Loading, Panel, Select, useToast, type Column } from "../../design";
+import { Badge, Button, DataTable, EmptyState, Label, Loading, Panel, Select, useToast, type Column } from "../../design";
 import {
   useAvailableRepos,
   useDocuments,
   useGitHubStatus,
   useIntakeMutations,
   useSelectedRepos,
-  parseRepoName,
   type AvailableRepo,
   type DocumentKind,
   type DocumentView,
@@ -16,6 +15,7 @@ import {
   type SelectedRepo,
 } from "../../lib/intake";
 import { FormError } from "../auth/AuthLayout";
+import { RepoAnalyzer } from "../../components/RepoAnalyzer";
 
 /** FR-EV-1..3: connect GitHub read-only, choose repositories, upload certificates and reports. */
 export default function EvidencePage() {
@@ -76,7 +76,7 @@ function GitHubSection() {
       )}
       <SelectedRepos />
       {connected && <AvailableRepos />}
-      <PublicRepoForm />
+      <RepoAnalyzer />
     </Panel>
   );
 }
@@ -145,63 +145,6 @@ function SelectedRepos() {
         </EmptyState>
       }
     />
-  );
-}
-
-/** D58: a public repository by URL or owner/name, plus the GitHub username whose commits are yours. */
-function PublicRepoForm() {
-  const { addPublicRepo } = useIntakeMutations();
-  const toast = useToast();
-  const [repo, setRepo] = useState("");
-  const [login, setLogin] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const fullName = parseRepoName(repo);
-    if (!fullName) {
-      setProblem("Enter a GitHub repository as a link or as owner/name, for example octocat/Hello-World.");
-      return;
-    }
-    const username = login.trim() || fullName.split("/")[0];
-    setProblem(null);
-    addPublicRepo.mutate(
-      { fullName, login: username },
-      {
-        onSuccess: () => {
-          toast(`Reading ${fullName}. This can take a minute.`, "success");
-          setRepo("");
-        },
-      },
-    );
-  };
-
-  return (
-    <form onSubmit={submit} className="border-t border-line p-4" noValidate>
-      <h3 className="text-base font-semibold">Add a public repository</h3>
-      <p className="mt-0.5 text-sm text-muted">
-        No GitHub App needed. Commits by the GitHub username you give count as yours; the viva then checks you
-        understand them.
-      </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
-        <div>
-          <Label htmlFor="public-repo">Repository link or owner/name</Label>
-          <Input id="public-repo" className="mt-1 font-mono" placeholder="https://github.com/owner/name" value={repo}
-            onChange={(e) => setRepo(e.target.value)} autoComplete="off" spellCheck={false} />
-        </div>
-        <div>
-          <Label htmlFor="public-login">Your GitHub username</Label>
-          <Input id="public-login" className="mt-1 font-mono" placeholder="defaults to the owner" value={login}
-            onChange={(e) => setLogin(e.target.value)} autoComplete="off" spellCheck={false} />
-        </div>
-        <Button type="submit" disabled={addPublicRepo.isPending || repo.trim() === ""}>
-          {addPublicRepo.isPending ? "Checking…" : "Add repository"}
-        </Button>
-      </div>
-      <div className="mt-2">
-        <FormError message={problem ?? (addPublicRepo.error ? errorText(addPublicRepo.error) : null)} />
-      </div>
-    </form>
   );
 }
 

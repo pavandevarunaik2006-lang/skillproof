@@ -1,3 +1,5 @@
+import { Download } from "lucide-react";
+import { downloadOpenBadge } from "../lib/openBadge";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useParams } from "react-router";
 import { Logo } from "../components/SiteHeader";
@@ -94,6 +96,11 @@ export default function PublicBadgePage() {
             </article>
 
             <div className="space-y-6">
+              <Panel title="Open Badges 3.0" description="Download this badge as an OpenBadgeCredential for a wallet or another platform. It links back to this page for verification.">
+                <Button variant="secondary" className="w-full" icon={<Download />} onClick={() => downloadOpenBadge(b)}>
+                  Download badge JSON
+                </Button>
+              </Panel>
               <RecheckForm slug={slug} open={b.rechecks.some((r) => r.status === "PENDING" || r.status === "ACCEPTED")} />
               {b.rechecks.length > 0 && (
                 <Panel title="Re-check history">

@@ -1,13 +1,15 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { SiteHeader } from "../../components/SiteHeader";
+import { HeroBackdrop } from "../landing/motion";
 import { Card, ErrorNote, Input, Label, cx } from "../../design";
 
 /** Calm layout for account screens: one column, no motion. `wide` for reading (consent). */
 export function AuthLayout({ title, intro, wide = false, children }: { title: string; intro?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="relative isolate min-h-dvh overflow-clip bg-canvas">
+      {!wide && <HeroBackdrop />}
       <SiteHeader />
-      <main id="main" className={cx("mx-auto px-5 py-12 sm:py-16", wide ? "max-w-2xl" : "max-w-md")}>
+      <main id="main" className={cx("relative mx-auto px-5 py-12 sm:py-16", wide ? "max-w-2xl" : "max-w-md")}>
         <h1 className="font-serif text-[length:var(--sp-text-2xl)] leading-tight font-semibold">{title}</h1>
         {intro && <div className="mt-2 text-base text-muted">{intro}</div>}
         <Card className="mt-6 p-6 sm:p-8">{children}</Card>

@@ -11,8 +11,7 @@ import {
   ShieldCheck,
   Users,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, ScrollText } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, NavLink, useLocation } from "react-router";
 import { ButtonLink, Notice, Panel, cx } from "../design";
@@ -64,6 +63,10 @@ function useStudentNav(enabled: boolean): NavGroup[] {
 
 function useStaffNav(): NavGroup[] {
   const queue = useReviewQueue();
+  const { me } = useAuth();
+  const admin: NavGroup[] = me?.user.role === "ADMIN"
+    ? [{ label: "Administer", items: [{ to: "/app/admin", label: "Accounts and audit", icon: ScrollText }] }]
+    : [];
   return [
     { label: null, items: [{ to: "/app", label: "Overview", icon: Gauge, end: true }] },
     {
@@ -74,6 +77,7 @@ function useStaffNav(): NavGroup[] {
       ],
     },
     { label: "Explore", items: [{ to: "/app/skills", label: "Skill graph", icon: Network }] },
+    ...admin,
   ];
 }
 

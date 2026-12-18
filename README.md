@@ -73,3 +73,18 @@ The browser talks only to the backend. The backend owns the database and compute
 ## Documents
 
 [PRD](docs/PRD.md) · [Research report](docs/RESEARCH.md) · [Decisions](docs/DECISIONS.md) · [API](docs/API.md) · [Assets and credits](docs/ASSETS.md)
+
+## Demo data
+
+With the backend and AI service running, `python seed/seed_demo.py` creates three demo accounts and real
+demo data through the API (a public repository, six claims, ClaimCheck, two graded vivas and a badge).
+All three use the password `SkillProof-Demo-2026`; use them only on a local or demo server.
+
+| Role | Email |
+| --- | --- |
+| Student | demo.student@skillproof.test |
+| Faculty | demo.faculty@skillproof.test |
+| Admin | demo.admin@skillproof.test |
+
+The sign-in page shows one-click buttons for them in development, or in Docker with `VITE_DEMO=1 docker compose up --build`.
+A guided tour with sample data, needing no account, is at `/demo`.

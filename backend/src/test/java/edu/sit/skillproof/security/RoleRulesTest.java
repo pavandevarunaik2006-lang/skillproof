@@ -34,7 +34,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Role checks on every protected endpoint (FR-AC-1, NFR-4), tested at the HTTP layer. */
-@WebMvcTest(controllers = {AdminUserController.class, ConsentController.class, SkillController.class})
+@WebMvcTest(controllers = {AdminUserController.class, ConsentController.class, SkillController.class,
+        edu.sit.skillproof.audit.AuditController.class})
 @Import({SecurityConfig.class, ApiExceptionHandler.class})
 @TestPropertySource(properties = "skillproof.jwt.secret=test-secret-that-is-at-least-32-characters-long")
 class RoleRulesTest {
@@ -50,6 +51,26 @@ class RoleRulesTest {
 
     @MockitoBean
     SkillRepository skills;
+
+    @MockitoBean
+    edu.sit.skillproof.user.UserRepository users;
+
+    @MockitoBean
+    edu.sit.skillproof.audit.AuditLogRepository auditEntries;
+
+    @Test
+    void onlyAdminsCanListStaffOrReadTheAuditLog() throws Exception {
+        for (Role role : new Role[] {Role.STUDENT, Role.FACULTY}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/users").with(as(role)))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/audit").with(as(role)))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isForbidden());
+        }
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/audit").with(as(Role.ADMIN)))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/admin/users").with(as(Role.ADMIN)))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+    }
 
     static JwtRequestPostProcessor as(Role role) {
         return jwt().jwt(j -> j.subject("7").claim("role", role.name()))

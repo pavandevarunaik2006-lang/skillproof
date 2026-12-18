@@ -8,6 +8,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { Button, ButtonLink, EvidenceLadder, IntervalBar, Tag, VerdictPill, cx } from "../design";
 import { duration, ease } from "../design/motion";
 import type { CardView } from "../lib/review";
+import { HeroBackdrop } from "./landing/motion";
 
 /**
  * Demo mode (/demo): one claim followed through the whole product with sample data, no account
@@ -57,9 +58,10 @@ export default function DemoPage() {
   }, [playing, index, last, go]);
 
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="relative isolate min-h-dvh overflow-clip bg-canvas">
+      <HeroBackdrop />
       <SiteHeader marketing />
-      <main id="main" className="mx-auto max-w-7xl px-5 py-8 lg:py-10">
+      <main id="main" className="relative mx-auto max-w-7xl px-5 py-8 lg:py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">

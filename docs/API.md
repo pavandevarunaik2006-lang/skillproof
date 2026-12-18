@@ -56,6 +56,8 @@ The React app calls only this API.
 | POST | `/marking/answers/{id}` | Faculty, Admin | Body `{score: 0–3, note?}`; one mark per marker per answer; returns marking stats | FR-FR-3 | M3 |
 | GET | `/marking/stats` | Faculty, Admin | Marks by you, answers with one and with two marks | FR-FR-3 | M3 |
 | DELETE | `/me/data` | Student | Body `{confirm: "DELETE"}`; removes repository copies, modify-task folders and every student row; returns counts. 409 `jobs-running` while a job runs | FR-AC-3, D45 | M3 |
+| GET | `/admin/users` | Admin | Staff accounts and the number of students (students are not listed) | FR-AC-1, D61 | M4 |
+| GET | `/admin/audit` | Admin | Total entries and the newest 200 audit entries, actors as pseudonymous IDs | FR-FR-4, D61 | M4 |
 | GET | `/admin/export` | Admin | Anonymised evaluation CSV | US-10 | M5 |
 | GET | `/skills/graph` | Any signed-in | 50 skills (code, name, category) and PREREQUISITE / RELATED edges; for students each node also carries its claim and the state the EvidenceCard shows (SUPPORTED, WEAK, INSUFFICIENT, NOT_ASSESSED) | FR-SG-1, D49 | M4 |
 | GET | `/taskbridge/roles` | Any signed-in | The four role profiles with their practice language | FR-TB-1, D48 | M4 |
